@@ -1,3 +1,4 @@
+@using FacetDesigner.Features.Ordering
 @inherits DesignView
 @inject IDialogService Dialogs
 
@@ -24,7 +25,9 @@ else
             {
                 var selected = level.Id == _selectedId;
                 <tr @key="level.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")"
-                    @onclick="() => _selectedId = level.Id">
+                    @onclick="() => _selectedId = level.Id"
+                        draggable="true" @ondragstart="() => _drag.Start(level.Id)" @ondragend="_drag.End"
+                        @ondragover:preventDefault @ondrop:preventDefault @ondrop="() => MoveAsync(level.Id)">
                     <td class="item-level">@(index + 1)</td>
                     <td class="item-name">
                         <TranslatedText Label="SysName" Text="@level.SysName" Value="level.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
@@ -45,6 +48,8 @@ else
 }
 
 @code {
+    private readonly RowDrag _drag = new();
+
     [Parameter, EditorRequired] public Guid FacetId { get; set; }
 
     private Guid? _selectedId;
@@ -73,5 +78,12 @@ else
         if (!await Dialogs.ConfirmDeleteAsync(level.SysName)) return;
         var request = new DeleteLevel(FacetId, level.Id, level.Revision);
         await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => LevelHandlers.Apply(design, request)));
+    }
+
+    private async Task MoveAsync(Guid targetId)
+    {
+        if (_drag.Drop(targetId) is not { } id) return;
+        var request = new MoveLevel(FacetId, id, targetId);
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => OrderHandlers.Apply(design, request)));
     }
 }

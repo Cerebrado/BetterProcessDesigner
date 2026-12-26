@@ -5,8 +5,150 @@
   ],
   "Facets": [
     {
+      "Id": "01a2b286-7004-7944-9399-edd8499e38c0",
+      "SysName": "Organization",
+      "Order": 1,
+      "System": true,
+      "Name": {
+        "1033": "Organization"
+      },
+      "Hierarchy": true,
+      "Diagram": true,
+      "Versionable": false,
+      "Hierarchies": [
+        {
+          "Id": "01a2b287-9921-78d0-a76a-b30072f7104d",
+          "SysName": "Level 1",
+          "Order": 1,
+          "Level": 1,
+          "Name": {
+            "1033": "Level 1"
+          },
+          "Description": {
+            "1033": "Level 1"
+          },
+          "Icon": "Schema",
+          "Color": "#0D026C"
+        },
+        {
+          "Id": "01a2b288-9cfa-7988-ae94-b74daafeddd9",
+          "SysName": "Level 2",
+          "Order": 2,
+          "Level": 2,
+          "Name": {
+            "1033": "Level 2"
+          },
+          "Description": {
+            "1033": "Level 2"
+          },
+          "Icon": "Schema",
+          "Color": "#968DE9"
+        },
+        {
+          "Id": "01a2b289-adb1-7223-a6b9-e7873dde2f85",
+          "SysName": "Level 3",
+          "Order": 3,
+          "Level": 3,
+          "Name": {
+            "1033": "Level 3"
+          },
+          "Description": {
+            "1033": "Level 3"
+          },
+          "Icon": "Schema",
+          "Color": "#4BBCE2"
+        }
+      ],
+      "Shapes": [
+        {
+          "Id": "01a2b28b-4e05-7ee8-aa1c-389ca40feb04",
+          "SysName": "Connector",
+          "Order": 1,
+          "Name": {
+            "1033": "Connector"
+          },
+          "Type": "Connector",
+          "SubType": null,
+          "Icon": null,
+          "Color": null
+        },
+        {
+          "Id": "01a2b28a-2e73-750f-9f72-44f897745b88",
+          "SysName": "Department",
+          "Order": 2,
+          "Name": {
+            "1033": "Department"
+          },
+          "Type": "Task",
+          "SubType": "Task",
+          "Icon": "Schema",
+          "Color": "#0DDA40"
+        },
+        {
+          "Id": "01a2b28c-127d-7161-91a1-31dc46734951",
+          "SysName": "Role",
+          "Order": 3,
+          "Name": {
+            "1033": "Role"
+          },
+          "Type": "Task",
+          "SubType": "User",
+          "Icon": "Person",
+          "Color": "#E2A84B"
+        }
+      ],
+      "AttributeGroups": [
+        {
+          "Id": "01a2b2cc-ea51-795c-b43f-8bf08c5f4b9f",
+          "SysName": "Details",
+          "Order": 1,
+          "System": true,
+          "Name": {
+            "1033": "Details"
+          },
+          "Attributes": [
+            {
+              "Id": "01a2b287-2f7f-7529-8881-9c7c845ad8b0",
+              "SysName": "Description",
+              "Order": 1,
+              "System": true,
+              "Name": {
+                "1033": "Description"
+              },
+              "Description": {
+                "1033": "The Description of the organization"
+              },
+              "DataType": "SingleLineText",
+              "Source": null,
+              "MultiCulture": true,
+              "Readonly": false,
+              "Searchable": true
+            },
+            {
+              "Id": "01a2b286-c2d4-7e99-9ada-84d1b83f8c7d",
+              "SysName": "Name",
+              "Order": 2,
+              "System": true,
+              "Name": {
+                "1033": "Name"
+              },
+              "Description": {
+                "1033": "The name of the organization"
+              },
+              "DataType": "SingleLineText",
+              "Source": null,
+              "MultiCulture": true,
+              "Readonly": false,
+              "Searchable": true
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Id": "01a2b281-feaa-7b58-93ca-9c21acb3464b",
       "SysName": "Processes",
+      "Order": 2,
       "System": true,
       "Name": {
         "1033": "Processes"
@@ -18,50 +160,9 @@
       "Shapes": [],
       "AttributeGroups": [
         {
-          "Id": "01a2b282-d515-758a-872c-e4875e2b0e26",
-          "SysName": "Details",
-          "System": true,
-          "Name": {
-            "1033": "Details"
-          },
-          "Attributes": [
-            {
-              "Id": "01a2b282-3a3c-7b7b-a48a-7fb531e89e27",
-              "SysName": "Name",
-              "System": true,
-              "Name": {
-                "1033": "Name"
-              },
-              "Description": {
-                "1033": "Name of the process"
-              },
-              "DataType": "SingleLineText",
-              "Source": null,
-              "MultiCulture": true,
-              "Readonly": false,
-              "Searchable": true
-            },
-            {
-              "Id": "01a2b282-e561-7604-a966-acf4e6bd911f",
-              "SysName": "Description",
-              "System": true,
-              "Name": {
-                "1033": "Description"
-              },
-              "Description": {
-                "1033": "The Description of the process"
-              },
-              "DataType": "SingleLineText",
-              "Source": null,
-              "MultiCulture": true,
-              "Readonly": false,
-              "Searchable": true
-            }
-          ]
-        },
-        {
           "Id": "01a2b284-cfcb-7ad3-93ee-751763f33064",
           "SysName": "Auditory",
+          "Order": 1,
           "System": true,
           "Name": {
             "1033": "Auditory"
@@ -70,6 +171,7 @@
             {
               "Id": "01a2b284-1b09-7210-9d8c-0c591998bd3c",
               "SysName": "Created On",
+              "Order": 1,
               "System": true,
               "Name": {
                 "1033": "Created On"
@@ -86,8 +188,54 @@
           ]
         },
         {
+          "Id": "01a2b282-d515-758a-872c-e4875e2b0e26",
+          "SysName": "Details",
+          "Order": 2,
+          "System": true,
+          "Name": {
+            "1033": "Details"
+          },
+          "Attributes": [
+            {
+              "Id": "01a2b282-e561-7604-a966-acf4e6bd911f",
+              "SysName": "Description",
+              "Order": 1,
+              "System": true,
+              "Name": {
+                "1033": "Description"
+              },
+              "Description": {
+                "1033": "The Description of the process"
+              },
+              "DataType": "SingleLineText",
+              "Source": null,
+              "MultiCulture": true,
+              "Readonly": false,
+              "Searchable": true
+            },
+            {
+              "Id": "01a2b282-3a3c-7b7b-a48a-7fb531e89e27",
+              "SysName": "Name",
+              "Order": 2,
+              "System": true,
+              "Name": {
+                "1033": "Name"
+              },
+              "Description": {
+                "1033": "Name of the process"
+              },
+              "DataType": "SingleLineText",
+              "Source": null,
+              "MultiCulture": true,
+              "Readonly": false,
+              "Searchable": true
+            }
+          ]
+        },
+        {
           "Id": "01a2b28c-e69e-7e00-b3ba-91c73349fb3f",
           "SysName": "Organization",
+          "Order": 3,
           "System": true,
           "Name": {
             "1033": "Organization"
@@ -96,6 +244,7 @@
             {
               "Id": "01a2b28c-86f3-73e9-8d9c-7bdfa984649e",
               "SysName": "Organization",
+              "Order": 1,
               "System": true,
               "Name": {
                 "1033": "Organization"
@@ -116,139 +265,9 @@
       ]
     },
     {
-      "Id": "01a2b286-7004-7944-9399-edd8499e38c0",
-      "SysName": "Organization",
-      "System": true,
-      "Name": {
-        "1033": "Organization"
-      },
-      "Hierarchy": true,
-      "Diagram": true,
-      "Versionable": false,
-      "Hierarchies": [
-        {
-          "Id": "01a2b287-9921-78d0-a76a-b30072f7104d",
-          "SysName": "Level 1",
-          "Level": 1,
-          "Name": {
-            "1033": "Level 1"
-          },
-          "Description": {
-            "1033": "Level 1"
-          },
-          "Icon": "Schema",
-          "Color": "#0D026C"
-        },
-        {
-          "Id": "01a2b288-9cfa-7988-ae94-b74daafeddd9",
-          "SysName": "Level 2",
-          "Level": 2,
-          "Name": {
-            "1033": "Level 2"
-          },
-          "Description": {
-            "1033": "Level 2"
-          },
-          "Icon": "Schema",
-          "Color": "#968DE9"
-        },
-        {
-          "Id": "01a2b289-adb1-7223-a6b9-e7873dde2f85",
-          "SysName": "Level 3",
-          "Level": 3,
-          "Name": {
-            "1033": "Level 3"
-          },
-          "Description": {
-            "1033": "Level 3"
-          },
-          "Icon": "Schema",
-          "Color": "#4BBCE2"
-        }
-      ],
-      "Shapes": [
-        {
-          "Id": "01a2b28a-2e73-750f-9f72-44f897745b88",
-          "SysName": "Department",
-          "Name": {
-            "1033": "Department"
-          },
-          "Type": "Task",
-          "SubType": "Task",
-          "Icon": "Schema",
-          "Color": "#0DDA40"
-        },
-        {
-          "Id": "01a2b28b-4e05-7ee8-aa1c-389ca40feb04",
-          "SysName": "Connector",
-          "Name": {
-            "1033": "Connector"
-          },
-          "Type": "Connector",
-          "SubType": null,
-          "Icon": null,
-          "Color": null
-        },
-        {
-          "Id": "01a2b28c-127d-7161-91a1-31dc46734951",
-          "SysName": "Role",
-          "Name": {
-            "1033": "Role"
-          },
-          "Type": "Task",
-          "SubType": "User",
-          "Icon": "Person",
-          "Color": "#E2A84B"
-        }
-      ],
-      "AttributeGroups": [
-        {
-          "Id": "01a2b2cc-ea51-795c-b43f-8bf08c5f4b9f",
-          "SysName": "Details",
-          "System": true,
-          "Name": {
-            "1033": "Details"
-          },
-          "Attributes": [
-            {
-              "Id": "01a2b286-c2d4-7e99-9ada-84d1b83f8c7d",
-              "SysName": "Name",
-              "System": true,
-              "Name": {
-                "1033": "Name"
-              },
-              "Description": {
-                "1033": "The name of the organization"
-              },
-              "DataType": "SingleLineText",
-              "Source": null,
-              "MultiCulture": true,
-              "Readonly": false,
-              "Searchable": true
-            },
-            {
-              "Id": "01a2b287-2f7f-7529-8881-9c7c845ad8b0",
-              "SysName": "Description",
-              "System": true,
-              "Name": {
-                "1033": "Description"
-              },
-              "Description": {
-                "1033": "The Description of the organization"
-              },
-              "DataType": "SingleLineText",
-              "Source": null,
-              "MultiCulture": true,
-              "Readonly": false,
-              "Searchable": true
-            }
-          ]
-        }
-      ]
-    },
-    {
       "Id": "01a2b3cc-1e3b-7cf3-86eb-ec08d782807e",
       "SysName": "User",
+      "Order": 3,
       "System": true,
       "Name": {
         "1033": "User"
@@ -262,6 +281,7 @@
         {
           "Id": "01a2b3cc-1e3b-78fe-9283-08dd3b74c4af",
           "SysName": "Details",
+          "Order": 1,
           "System": true,
           "Name": {
             "1033": "Details"
@@ -270,6 +290,7 @@
             {
               "Id": "01a2b3cc-1e3b-7aa7-b4a1-361fb5ae90f3",
               "SysName": "Email",
+              "Order": 1,
               "System": true,
               "Name": {
                 "1033": "Email"

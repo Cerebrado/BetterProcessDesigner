@@ -105,6 +105,7 @@ All **[Proposed]**:
 - **Working copy:** confirming a popup or a deletion changes the user's copy in memory. Only Save writes a file (004).
 - **Safe writing:** a file is written under a temporary name and then renamed, so nobody reads half a file.
 - **Errors** are shown in the popup, which stays open, and nothing is saved.
+- **Order.** Every Facet, group, attribute, level and shape has an order within its parent: attributes within their group. Grids and dropdowns follow it. Dragging a row onto another gives it that row's place, System items included. New items, and attributes that change group, go to the end. Deleting or moving renumbers the rest, 1, 2, 3…
 - **Names** are trimmed, 1 to 100 characters, and compared without regard to case. That goes for SysNames; translations are optional and need not be unique.
 - **Icon/Color:** the icon is picked from MudBlazor's Material icons and stored by name. The color is stored as `#RRGGBB`. Both are optional.
 

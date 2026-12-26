@@ -17,13 +17,13 @@ public class MainScreenTests : UiTest
     }
 
     [Fact]
-    public async Task First_facet_by_name_is_selected_on_open()
+    public async Task First_facet_in_order_is_selected_on_open()
     {
         await Given(Facet("Processes"), Facet("applications"));
 
         Open<Home>();
 
-        Assert.Equal("applications", Selected);
+        Assert.Equal("Processes", Selected);
     }
 
     [Fact]

@@ -55,7 +55,7 @@
 
     private void Load(Guid? selectedId)
     {
-        _facets = [.. Store.Current.Facets.OrderBy(f => f.SysName, StringComparer.CurrentCultureIgnoreCase)];
+        _facets = Store.Current.Facets;
         _selected = _facets.FirstOrDefault(f => f.Id == selectedId) ?? _facets.FirstOrDefault();
     }
 }

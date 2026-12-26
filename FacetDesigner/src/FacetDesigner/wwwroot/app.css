@@ -140,3 +140,7 @@ tr.selected-row td.actions {
     color: rgba(255, 255, 255, .55) !important;
     border-color: rgba(255, 255, 255, .35) !important;
 }
+
+tbody tr[draggable] {
+    cursor: grab;
+}

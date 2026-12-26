@@ -1,18 +1,15 @@
+@using FacetDesigner.Features.Ordering
 @using FacetDesigner.Features.AttributeGroups
 @inherits DesignView
 @inject IDialogService Dialogs
 
 @{
     var facet = Facet;
-    List<AttributeGroup> groups = [.. (facet?.Groups ?? []).OrderBy(g => g.SysName, StringComparer.CurrentCultureIgnoreCase)];
+    List<AttributeGroup> groups = [.. facet?.Groups ?? []];
     var group = groups.Find(g => g.Id == _groupId) ?? groups.FirstOrDefault();
     // Stays on this group when another one is added above it.
     _groupId = group?.Id;
-    List<FacetAttribute> rows =
-    [
-        .. (facet?.Attributes ?? []).Where(a => a.GroupId == group?.Id)
-            .OrderBy(a => a.SysName, StringComparer.CurrentCultureIgnoreCase),
-    ];
+    List<FacetAttribute> rows = [.. (facet?.Attributes ?? []).Where(a => a.GroupId == group?.Id)];
 }
 
 <MudGrid>
@@ -32,7 +29,9 @@
                         var selected = item.Id == group?.Id;
                         var name = item.SysName;
                         <tr @key="item.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")"
-                            @onclick="() => _groupId = item.Id">
+                            @onclick="() => _groupId = item.Id"
+                        draggable="true" @ondragstart="() => _groupDrag.Start(item.Id)" @ondragend="_groupDrag.End"
+                        @ondragover:preventDefault @ondrop:preventDefault @ondrop="() => MoveGroupAsync(item.Id)">
                             <td class="group-name">
                                 <TranslatedText Label="SysName" Text="@name" Value="item.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
                                                 OnSave="texts => TranslateGroupAsync(item, texts)" />
@@ -77,7 +76,9 @@
                     var name = item.SysName;
                     var selected = item.Id == _attributeId;
                     <tr @key="item.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")"
-                        @onclick="() => _attributeId = item.Id">
+                        @onclick="() => _attributeId = item.Id"
+                        draggable="true" @ondragstart="() => _drag.Start(item.Id)" @ondragend="_drag.End"
+                        @ondragover:preventDefault @ondrop:preventDefault @ondrop="() => MoveAsync(item.Id)">
                         <td class="item-name">
                             <TranslatedText Label="SysName" Text="@name" Value="item.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
                                 OnSave="texts => SaveTextsAsync(item, texts, item.Description)" />
@@ -106,6 +107,9 @@
 </MudGrid>
 
 @code {
+    private readonly RowDrag _groupDrag = new();
+    private readonly RowDrag _drag = new();
+
     private const int MaxSourceLength = 40;
 
     [Parameter, EditorRequired] public Guid FacetId { get; set; }
@@ -185,5 +189,19 @@
         if (!await Dialogs.ConfirmDeleteAsync(attribute.SysName)) return;
         var request = new DeleteAttribute(FacetId, attribute.Id, attribute.Revision);
         await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => AttributeHandlers.Apply(design, request)));
+    }
+
+    private async Task MoveGroupAsync(Guid targetId)
+    {
+        if (_groupDrag.Drop(targetId) is not { } id) return;
+        var request = new MoveGroup(FacetId, id, targetId);
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => OrderHandlers.Apply(design, request)));
+    }
+
+    private async Task MoveAsync(Guid targetId)
+    {
+        if (_drag.Drop(targetId) is not { } id) return;
+        var request = new MoveAttribute(FacetId, id, targetId);
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => OrderHandlers.Apply(design, request)));
     }
 }

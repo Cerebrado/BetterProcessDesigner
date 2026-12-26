@@ -153,7 +153,7 @@ public sealed class SysNameTests
 
         var facets = new DesignStore(folder.Path).Current.Facets;
 
-        Assert.Equal(["Processes", "Organization", "User"], facets.Select(f => f.SysName));
+        Assert.Equal(["Organization", "Processes", "User"], facets.Select(f => f.SysName));
         Assert.All(facets, f => Assert.True(f.System && f.Groups.All(g => g.System) && f.Attributes.All(a => a.System)));
         Assert.All(facets.SelectMany(f => f.Attributes), a => Assert.Equal(a.Name["en"], a.SysName));
         var user = facets[2];

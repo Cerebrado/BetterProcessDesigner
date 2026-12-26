@@ -1,3 +1,4 @@
+@using FacetDesigner.Features.Ordering
 @inject DesignStore Store
 @inject IDialogService Dialogs
 
@@ -24,7 +25,9 @@
                 var selected = facet.Id == SelectedId;
                 var name = facet.SysName;
                 <tr @key="facet.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")"
-                    @onclick="() => SelectedIdChanged.InvokeAsync(facet.Id)">
+                    @onclick="() => SelectedIdChanged.InvokeAsync(facet.Id)"
+                        draggable="true" @ondragstart="() => _drag.Start(facet.Id)" @ondragend="_drag.End"
+                        @ondragover:preventDefault @ondrop:preventDefault @ondrop="() => MoveAsync(facet.Id)">
                     <td>
                         <TranslatedText Label="SysName" Text="@name" Value="facet.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
                                         OnSave="texts => SaveNameAsync(facet, texts)" />
@@ -45,6 +48,8 @@
 }
 
 @code {
+    private readonly RowDrag _drag = new();
+
     [Parameter, EditorRequired] public IReadOnlyList<Facet> Facets { get; set; } = [];
 
     [Parameter] public Guid? SelectedId { get; set; }
@@ -90,5 +95,12 @@
         if (!await Dialogs.ConfirmDeleteAsync(facet.SysName)) return;
         var request = new DeleteFacet(facet.Id, facet.Revision);
         await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => FacetHandlers.Apply(design, request)));
+    }
+
+    private async Task MoveAsync(Guid targetId)
+    {
+        if (_drag.Drop(targetId) is not { } id) return;
+        var request = new MoveFacet(id, targetId);
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => OrderHandlers.Apply(design, request)));
     }
 }

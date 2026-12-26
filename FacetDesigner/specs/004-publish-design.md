@@ -44,6 +44,7 @@ When a user opens the Designer it loads the latest version into memory. When the
     {
       "Id": "0193f1c2-0000-7000-8000-000000000021",
       "SysName": "Processes",
+      "Order": 1,
       "System": false,
       "Name": { "1033": "Processes", "3082": "Procesos" },
       "Hierarchy": true,
@@ -53,6 +54,7 @@ When a user opens the Designer it loads the latest version into memory. When the
         {
           "Id": "0193f1c2-0000-7000-8000-000000000040",
           "SysName": "Process area",
+          "Order": 1,
           "Level": 1,
           "Name": { "1033": "Process area" },
           "Description": { "1033": "The highest level" },
@@ -64,6 +66,7 @@ When a user opens the Designer it loads the latest version into memory. When the
         {
           "Id": "0193f1c2-0000-7000-8000-000000000050",
           "SysName": "User task",
+          "Order": 1,
           "Name": { "1033": "User task" },
           "Type": "Task",
           "SubType": "User",
@@ -75,12 +78,14 @@ When a user opens the Designer it loads the latest version into memory. When the
         {
           "Id": "0193f1c2-0000-7000-8000-000000000010",
           "SysName": "General",
+          "Order": 1,
           "System": false,
           "Name": { "1033": "General" },
           "Attributes": [
             {
               "Id": "0193f1c2-0000-7000-8000-000000000031",
               "SysName": "Priority",
+              "Order": 1,
               "System": false,
               "Name": { "1033": "Priority", "3082": "Prioridad" },
               "Description": { "1033": "How important the process is" },

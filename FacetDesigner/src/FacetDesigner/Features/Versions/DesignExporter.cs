@@ -21,35 +21,38 @@ public static class DesignExporter
     {
         ["Version"] = version,
         ["Cultures"] = new JsonArray([.. design.Languages.Select(l => (JsonNode)LanguageCatalog.CultureOf(l))]),
-        ["Facets"] = Array(design.Facets, Facet),
+        ["Facets"] = Ordered(design.Facets, Facet),
     }.ToJsonString(Json);
 
     // Rows of a switched-off tab stay in memory but are not part of the design.
-    private static JsonNode Facet(Facet facet) => new JsonObject
+    private static JsonNode Facet(Facet facet, int order) => new JsonObject
     {
         ["Id"] = facet.Id,
         ["SysName"] = facet.SysName,
+        ["Order"] = order,
         ["System"] = facet.System,
         ["Name"] = Translated(facet.Name),
         ["Hierarchy"] = facet.HasHierarchy,
         ["Diagram"] = facet.HasDiagram,
         ["Versionable"] = facet.Versionable,
-        ["Hierarchies"] = facet.HasHierarchy ? new JsonArray([.. facet.Levels.Select(Level)]) : [],
-        ["Shapes"] = facet.HasDiagram ? Array(facet.Shapes, Shape) : [],
-        ["AttributeGroups"] = Array(facet.Groups, group => new JsonObject
+        ["Hierarchies"] = facet.HasHierarchy ? Ordered(facet.Levels, Level) : [],
+        ["Shapes"] = facet.HasDiagram ? Ordered(facet.Shapes, Shape) : [],
+        ["AttributeGroups"] = Ordered(facet.Groups, (group, groupOrder) => new JsonObject
         {
             ["Id"] = group.Id,
             ["SysName"] = group.SysName,
+            ["Order"] = groupOrder,
             ["System"] = group.System,
             ["Name"] = Translated(group.Name),
-            ["Attributes"] = Array([.. facet.Attributes.Where(a => a.GroupId == group.Id)], Attribute),
+            ["Attributes"] = Ordered(facet.Attributes.Where(a => a.GroupId == group.Id), Attribute),
         }),
     };
 
-    private static JsonNode Attribute(FacetAttribute attribute) => new JsonObject
+    private static JsonNode Attribute(FacetAttribute attribute, int order) => new JsonObject
     {
         ["Id"] = attribute.Id,
         ["SysName"] = attribute.SysName,
+        ["Order"] = order,
         ["System"] = attribute.System,
         ["Name"] = Translated(attribute.Name),
         ["Description"] = Translated(attribute.Description),
@@ -74,21 +77,23 @@ public static class DesignExporter
         ["Children"] = Array(value.Children, Branch),
     };
 
-    private static JsonNode Level(HierarchyLevel level, int index) => new JsonObject
+    private static JsonNode Level(HierarchyLevel level, int order) => new JsonObject
     {
         ["Id"] = level.Id,
         ["SysName"] = level.SysName,
-        ["Level"] = index + 1,
+        ["Order"] = order,
+        ["Level"] = order,
         ["Name"] = Translated(level.Name),
         ["Description"] = Translated(level.Description),
         ["Icon"] = level.Icon,
         ["Color"] = level.Color,
     };
 
-    private static JsonNode Shape(Shape shape) => new JsonObject
+    private static JsonNode Shape(Shape shape, int order) => new JsonObject
     {
         ["Id"] = shape.Id,
         ["SysName"] = shape.SysName,
+        ["Order"] = order,
         ["Name"] = Translated(shape.Name),
         ["Type"] = shape.Type.ToString(),
         ["SubType"] = shape.SubType?.ToString(),
@@ -98,6 +103,10 @@ public static class DesignExporter
 
     private static JsonObject Translated(Texts texts) => new(texts.Select(t => KeyValuePair.Create(
         LanguageCatalog.CultureOf(t.Key).ToString(CultureInfo.InvariantCulture), (JsonNode?)t.Value)));
+
+    // Order is the position in the list, starting at 1.
+    private static JsonArray Ordered<T>(IEnumerable<T> items, Func<T, int, JsonNode> convert) =>
+        new([.. items.Select((item, index) => convert(item, index + 1))]);
 
     private static JsonArray Array<T>(ImmutableList<T> items, Func<T, JsonNode> convert) => new([.. items.Select(convert)]);
 }

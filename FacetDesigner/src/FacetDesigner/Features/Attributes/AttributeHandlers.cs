@@ -88,7 +88,9 @@ public static class AttributeHandlers
                 Groups = groups,
                 Attributes = current is null
                     ? facet.Attributes.Add(attribute)
-                    : facet.Attributes.Replace(current, attribute),
+                    : current.GroupId == group.Id
+                        ? facet.Attributes.Replace(current, attribute)
+                        : facet.Attributes.Remove(current).Add(attribute),
             }),
         }, null);
     }

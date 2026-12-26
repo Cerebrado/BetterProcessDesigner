@@ -21,7 +21,7 @@ Designers need to enter names and descriptions in several languages.
 
 - In the file a language is its Windows culture number, taken from its default region: 1033 for English, 3082 for Spanish, 1031 for German. Languages without such a number are not offered. **[Proposed]**
 - Settings holds the languages of the design. Any can be removed, English too, also all of them.
-- No translation is required. Lists are sorted by SysName, which is not translated. Grids, dropdowns and messages show the SysName.
+- No translation is required. Lists follow the order the user gave them (README). Grids, dropdowns and messages show the SysName.
 - Removing a language deletes its texts, after a confirmation that says how many **[Proposed]**.
 
 ### In a popup

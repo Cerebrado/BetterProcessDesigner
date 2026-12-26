@@ -126,20 +126,20 @@ public class AttributesTabTests : UiTest
     }
 
     [Fact]
-    public async Task Groups_are_listed_by_name_and_only_the_selected_ones_attributes_are_shown()
+    public async Task Groups_are_listed_in_their_order_and_only_the_selected_ones_attributes_are_shown()
     {
         await GivenGroups(("History", ["Z"]), ("Details", ["d", "C"]));
 
         OpenTab();
 
-        Assert.Equal(["Details", "History"], Names("group-name"));
-        Assert.Equal("Details", SelectedGroup);
-        Assert.Equal(["C", "d"], Names("item-name"));
-
-        SelectRow("History");
-
-        Eventually(() => Assert.Equal(["Z"], Names("item-name")));
+        Assert.Equal(["History", "Details"], Names("group-name"));
         Assert.Equal("History", SelectedGroup);
+        Assert.Equal(["Z"], Names("item-name"));
+
+        SelectRow("Details");
+
+        Eventually(() => Assert.Equal(["d", "C"], Names("item-name")));
+        Assert.Equal("Details", SelectedGroup);
     }
 
     [Fact]

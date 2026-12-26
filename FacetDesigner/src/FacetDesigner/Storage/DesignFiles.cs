@@ -57,7 +57,7 @@ public static partial class DesignFiles
                 ?? throw new JsonException("The file is empty.");
 
             var languages = design.Cultures.Select(Language).Distinct().ToImmutableList();
-            return new Design(0, languages, [.. design.Facets.Select(f => ToFacet(f, languages))]);
+            return new Design(0, languages, [.. design.Facets.OrderBy(f => f.Order).Select(f => ToFacet(f, languages))]);
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or NullReferenceException or ArgumentException or FormatException)
         {
@@ -82,13 +82,13 @@ public static partial class DesignFiles
 
     private static Facet ToFacet(FileFacet facet, ImmutableList<string> languages) => new(
         facet.Id, 1, SysName(facet.SysName), Translated(facet.Name, languages), facet.Hierarchy, facet.Diagram, facet.Versionable,
-        [.. facet.AttributeGroups.Select(g => new AttributeGroup(g.Id, 1, SysName(g.SysName), Translated(g.Name, languages), g.System))],
-        [.. facet.AttributeGroups.SelectMany(g => g.Attributes.Select(a => new FacetAttribute(
+        [.. facet.AttributeGroups.OrderBy(g => g.Order).Select(g => new AttributeGroup(g.Id, 1, SysName(g.SysName), Translated(g.Name, languages), g.System))],
+        [.. facet.AttributeGroups.OrderBy(g => g.Order).SelectMany(g => g.Attributes.OrderBy(a => a.Order).Select(a => new FacetAttribute(
             a.Id, 1, g.Id, SysName(a.SysName), Translated(a.Name, languages), Translated(a.Description, languages), a.DataType,
             ToSource(a.Source), a.MultiCulture, a.Readonly, a.Searchable, a.System)))],
-        [.. facet.Hierarchies.Select(l => new HierarchyLevel(
+        [.. facet.Hierarchies.OrderBy(l => l.Order).Select(l => new HierarchyLevel(
             l.Id, 1, SysName(l.SysName), Translated(l.Name, languages), Translated(l.Description, languages), l.Icon, l.Color))],
-        [.. facet.Shapes.Select(s => new Shape(s.Id, 1, SysName(s.SysName), Translated(s.Name, languages), s.Type, s.SubType, s.Icon, s.Color))],
+        [.. facet.Shapes.OrderBy(s => s.Order).Select(s => new Shape(s.Id, 1, SysName(s.SysName), Translated(s.Name, languages), s.Type, s.SubType, s.Icon, s.Color))],
         facet.System);
 
     private static AttributeSource? ToSource(FileSource? source) => source is null
@@ -109,14 +109,14 @@ public static partial class DesignFiles
     private sealed record FileDesign(List<int> Cultures, List<FileFacet> Facets, string? Version = null);
 
     private sealed record FileFacet(
-        Guid Id, string SysName, bool System, Dictionary<string, string> Name, bool Hierarchy, bool Diagram, bool Versionable,
+        Guid Id, string SysName, int Order, bool System, Dictionary<string, string> Name, bool Hierarchy, bool Diagram, bool Versionable,
         List<FileLevel> Hierarchies, List<FileShape> Shapes, List<FileGroup> AttributeGroups);
 
     private sealed record FileGroup(
-        Guid Id, string SysName, bool System, Dictionary<string, string> Name, List<FileAttribute> Attributes);
+        Guid Id, string SysName, int Order, bool System, Dictionary<string, string> Name, List<FileAttribute> Attributes);
 
     private sealed record FileAttribute(
-        Guid Id, string SysName, bool System, Dictionary<string, string> Name, Dictionary<string, string> Description, DataType DataType,
+        Guid Id, string SysName, int Order, bool System, Dictionary<string, string> Name, Dictionary<string, string> Description, DataType DataType,
         FileSource? Source, bool MultiCulture, bool Readonly, bool Searchable);
 
     private sealed record FileSource(Guid? FacetId = null, List<JsonElement>? Values = null);
@@ -124,8 +124,8 @@ public static partial class DesignFiles
     private sealed record FileBranch(string Value, List<JsonElement> Children);
 
     private sealed record FileLevel(
-        Guid Id, string SysName, int Level, Dictionary<string, string> Name, Dictionary<string, string> Description, string? Icon, string? Color);
+        Guid Id, string SysName, int Order, int Level, Dictionary<string, string> Name, Dictionary<string, string> Description, string? Icon, string? Color);
 
     private sealed record FileShape(
-        Guid Id, string SysName, Dictionary<string, string> Name, ShapeType Type, ShapeSubType? SubType, string? Icon, string? Color);
+        Guid Id, string SysName, int Order, Dictionary<string, string> Name, ShapeType Type, ShapeSubType? SubType, string? Icon, string? Color);
 }
