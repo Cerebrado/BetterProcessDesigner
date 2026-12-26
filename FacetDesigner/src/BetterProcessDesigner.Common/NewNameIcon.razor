@@ -1,0 +1,17 @@
+@* Shows an icon while a typed name doesn't exist yet. *@
+
+@if (IsNew)
+{
+    <MudIcon Icon="@Icons.Material.Filled.FiberNew" Color="Color.Info" Title="@Text" />
+}
+
+@code {
+    [Parameter, EditorRequired] public string? Name { get; set; }
+    [Parameter, EditorRequired] public IEnumerable<string> Existing { get; set; } = [];
+
+    /// <summary>What the icon tells people.</summary>
+    [Parameter] public string Text { get; set; } = "This name is new";
+
+    private bool IsNew => Name?.Trim() is { Length: > 0 } name
+        && !Existing.Contains(name, StringComparer.OrdinalIgnoreCase);
+}

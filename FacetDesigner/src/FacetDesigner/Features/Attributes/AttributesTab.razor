@@ -1,0 +1,182 @@
+@using FacetDesigner.Features.AttributeGroups
+@inherits DesignView
+@inject IDialogService Dialogs
+
+@{
+    var facet = Facet;
+    List<AttributeGroup> groups = [.. (facet?.Groups ?? []).OrderBy(g => g.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase)];
+    var group = groups.Find(g => g.Id == _groupId) ?? groups.FirstOrDefault();
+    // Stays on this group when another one is added above it.
+    _groupId = group?.Id;
+    List<FacetAttribute> rows =
+    [
+        .. (facet?.Attributes ?? []).Where(a => a.GroupId == group?.Id)
+            .OrderBy(a => a.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase),
+    ];
+}
+
+<MudGrid>
+    <MudItem xs="12" md="4">
+        <TabHeader Text="Groups" NewLabel="New group" OnNew="() => EditGroupAsync(null)" />
+
+        @if (groups.Count == 0)
+        {
+            <MudText>This Facet has no groups yet.</MudText>
+        }
+        else
+        {
+            <MudSimpleTable Dense="true" Hover="true" Elevation="0" Class="group-list">
+                <tbody>
+                    @foreach (var item in groups)
+                    {
+                        var selected = item.Id == group?.Id;
+                        var name = item.Name.InEnglish();
+                        <tr @key="item.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")">
+                            <td class="group-name">
+                                <TranslatedText Label="Name" Value="item.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                                                OnSave="texts => RenameGroupAsync(item, texts)">
+                                    <button type="button" class="link-button" @onclick="() => _groupId = item.Id">@name</button>
+                                </TranslatedText>
+                            </td>
+                            <td class="actions">
+                                <RowActions Name="@($"group {name}")" OnEdit="() => EditGroupAsync(item)" OnDelete="() => DeleteGroupAsync(item)" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </MudItem>
+    <MudItem xs="12" md="8">
+        <TabHeader Text="Attributes" NewLabel="New attribute" OnNew="() => EditAsync(null)" />
+
+        @if (rows.Count == 0)
+        {
+            <MudText>@(group is null ? "This Facet has no attributes yet." : "This group has no attributes yet.")</MudText>
+        }
+        else
+        {
+        <MudSimpleTable Dense="true" Elevation="0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>DataType</th>
+                    <th>Source</th>
+                    <th>MultiCulture</th>
+                    <th>Readonly</th>
+                    <th>Searchable</th>
+                    <th class="actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in rows)
+                {
+                    var name = item.Name.InEnglish();
+                    <tr @key="item.Id">
+                        <td class="item-name">
+                            <TranslatedText Label="Name" Value="item.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                                ReadOnly="item.System" OnSave="texts => SaveTextsAsync(item, texts, item.Description)" />
+                        </td>
+                        <td>
+                            <TranslatedText Label="Description" Value="item.Description" Languages="Store.Current.Languages" Multiline="true"
+                                ReadOnly="item.System" OnSave="texts => SaveTextsAsync(item, item.Name, texts)" />
+                        </td>
+                        <td>@DataTypes.Label(item.DataType)</td>
+                        <td>@Source(item)</td>
+                        <td class="item-flag"><YesNoIcon Value="item.MultiCulture" /></td>
+                        <td class="item-flag"><YesNoIcon Value="item.Readonly" /></td>
+                        <td class="item-flag"><YesNoIcon Value="item.Searchable" /></td>
+                        <td class="actions">
+                            @if (!item.System)
+                            {
+                                <RowActions Name="@name" OnEdit="() => EditAsync(item)" OnDelete="() => DeleteAsync(item)" />
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+        }
+    </MudItem>
+</MudGrid>
+
+@code {
+    private const int MaxSourceLength = 40;
+
+    [Parameter, EditorRequired] public Guid FacetId { get; set; }
+
+    private Guid? _groupId;
+
+    private Facet? Facet => Store.Current.Facets.Find(f => f.Id == FacetId);
+
+    private string? Source(FacetAttribute attribute)
+    {
+        if (attribute.Source is not { } source) return null;
+        if (source.FacetId is { } id) return Store.Current.Facets.Find(f => f.Id == id)?.Name.InEnglish();
+        var values = string.Join(", ", source.Values!.Select(v => v.Value));
+        return values.Length > MaxSourceLength ? $"{values[..MaxSourceLength]}…" : values;
+    }
+
+    private async Task EditAsync(FacetAttribute? attribute)
+    {
+        var id = attribute?.Id ?? Guid.CreateVersion7();
+        var saved = await Dialogs.EditAsync(attribute is null ? "New attribute" : "Edit attribute", new DialogParameters<AttributeDialog>
+        {
+            { x => x.FacetId, FacetId },
+            { x => x.Id, id },
+            { x => x.Attribute, attribute },
+            { x => x.GroupId, _groupId },
+        });
+        // The popup can move the attribute, so the list follows it.
+        if (saved) _groupId = Facet?.Attributes.Find(a => a.Id == id)?.GroupId ?? _groupId;
+    }
+
+    private async Task EditGroupAsync(AttributeGroup? group)
+    {
+        var id = group?.Id ?? Guid.CreateVersion7();
+        var saved = await Dialogs.EditAsync(group is null ? "New group" : "Edit group", new DialogParameters<GroupDialog>
+        {
+            { x => x.FacetId, FacetId },
+            { x => x.Id, id },
+            { x => x.Group, group },
+        });
+        if (saved) _groupId = id;
+    }
+
+    private Task<string?> RenameGroupAsync(AttributeGroup group, Texts name)
+    {
+        var request = new RenameGroup(FacetId, group.Id, group.Revision, name);
+        return Store.ApplyAsync(design => GroupHandlers.Apply(design, request));
+    }
+
+    private async Task DeleteGroupAsync(AttributeGroup group)
+    {
+        var count = Facet?.Attributes.Count(a => a.GroupId == group.Id) ?? 0;
+        var name = group.Name.InEnglish();
+        var what = count switch
+        {
+            0 => name,
+            1 => $"{name} and its attribute",
+            _ => $"{name} and its {count} attributes",
+        };
+        if (!await Dialogs.ConfirmDeleteAsync(what)) return;
+        var request = new DeleteGroup(FacetId, group.Id, group.Revision);
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => GroupHandlers.Apply(design, request)));
+    }
+
+    private Task<string?> SaveTextsAsync(FacetAttribute a, Texts name, Texts description)
+    {
+        var group = Facet?.Groups.Find(g => g.Id == a.GroupId)?.Name.InEnglish();
+        var request = new SaveAttribute(FacetId, a.Id, a.Revision, group, name, description,
+            a.DataType, a.Source, a.MultiCulture, a.Readonly, a.Searchable, a.GroupId);
+        return Store.ApplyAsync(design => AttributeHandlers.Apply(design, request));
+    }
+
+    private async Task DeleteAsync(FacetAttribute attribute)
+    {
+        if (!await Dialogs.ConfirmDeleteAsync(attribute.Name.InEnglish())) return;
+        var request = new DeleteAttribute(FacetId, attribute.Id, attribute.Revision);
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => AttributeHandlers.Apply(design, request)));
+    }
+}

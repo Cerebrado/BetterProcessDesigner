@@ -1,0 +1,49 @@
+@* The frame of every edit popup: it stays open and shows the message when saving is refused.
+   Without OnSave it only shows something. *@
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="4">
+            @if (_error is not null)
+            {
+                <MudAlert Severity="Severity.Error">@_error</MudAlert>
+            }
+            @ChildContent
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@(OnSave is null ? "Close" : "Cancel")</MudButton>
+        @if (OnSave is not null)
+        {
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="_saving" OnClick="SaveAsync">Save</MudButton>
+        }
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string? _error;
+    private bool _saving;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+
+    /// <summary>Saves the item. Returns null, or the message to show.</summary>
+    [Parameter] public Func<Task<string?>>? OnSave { get; set; }
+
+    private async Task SaveAsync()
+    {
+        if (_saving) return;
+        _saving = true;
+        try
+        {
+            _error = await OnSave!();
+        }
+        finally
+        {
+            _saving = false;
+        }
+
+        if (_error is null) Dialog.Close();
+    }
+}

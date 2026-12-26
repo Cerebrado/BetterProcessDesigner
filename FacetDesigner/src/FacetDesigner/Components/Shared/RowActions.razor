@@ -1,0 +1,10 @@
+@* The two actions of a grid row. *@
+
+<MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" aria-label="@($"Edit {Name}")" title="Edit" OnClick="OnEdit" />
+<MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" aria-label="@($"Delete {Name}")" title="Delete" OnClick="OnDelete" />
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public EventCallback OnEdit { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnDelete { get; set; }
+}

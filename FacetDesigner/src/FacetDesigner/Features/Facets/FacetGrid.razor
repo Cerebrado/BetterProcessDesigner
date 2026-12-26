@@ -1,0 +1,93 @@
+@inject DesignStore Store
+@inject IDialogService Dialogs
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+    <MudText Typo="Typo.h6" HtmlTag="h1">Facets</MudText>
+    <MudButton StartIcon="@Icons.Material.Filled.Add" Color="Color.Primary" aria-label="New Facet" OnClick="() => EditAsync(null)">New</MudButton>
+</MudStack>
+
+@if (Facets.Count > 0)
+{
+    <MudSimpleTable Dense="true" Hover="true" Elevation="0" Class="facet-grid">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Hierarchy</th>
+                <th>Diagram</th>
+                <th>Versionable</th>
+                <th class="actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var facet in Facets)
+            {
+                var selected = facet.Id == SelectedId;
+                var name = facet.Name.InEnglish();
+                <tr @key="facet.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")">
+                    <td>
+                        <TranslatedText Label="Name" Value="facet.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                                        ReadOnly="facet.System" OnSave="texts => SaveNameAsync(facet, texts)">
+                            <button type="button" class="link-button" @onclick="() => SelectedIdChanged.InvokeAsync(facet.Id)">@name</button>
+                        </TranslatedText>
+                    </td>
+                    <td>@Switch(facet, FacetSwitch.Hierarchy, facet.HasHierarchy)</td>
+                    <td>@Switch(facet, FacetSwitch.Diagram, facet.HasDiagram)</td>
+                    <td>@Switch(facet, FacetSwitch.Versionable, facet.Versionable)</td>
+                    <td class="actions">
+                        @if (!facet.System)
+                        {
+                            <RowActions Name="@name" OnEdit="() => EditAsync(facet)" OnDelete="() => DeleteAsync(facet)" />
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Facet> Facets { get; set; } = [];
+
+    [Parameter] public Guid? SelectedId { get; set; }
+
+    [Parameter] public EventCallback<Guid?> SelectedIdChanged { get; set; }
+
+    // A new number draws the switches again, so a refused one goes back to what is saved.
+    private int _refused;
+
+    private RenderFragment Switch(Facet facet, FacetSwitch which, bool on) => @<MudSwitch @key="_refused" T="bool" Value="on"
+        ValueChanged="value => SwitchAsync(facet.Id, which, value)" Disabled="facet.System" Size="Size.Small" Color="Color.Success"
+        UserAttributes="@(new() { ["aria-label"] = $"{which} of {facet.Name.InEnglish()}" })" />;
+
+    private async Task SwitchAsync(Guid id, FacetSwitch which, bool on)
+    {
+        var request = new SwitchFacet(id, which, on);
+        if (await Store.ApplyAsync(design => FacetHandlers.Apply(design, request)) is not { } error) return;
+        _refused++;
+        await Dialogs.ShowErrorAsync(Task.FromResult<string?>(error));
+    }
+
+    private Task<string?> SaveNameAsync(Facet facet, Texts name)
+    {
+        var request = new SaveFacet(facet.Id, facet.Revision, name);
+        return Store.ApplyAsync(design => FacetHandlers.Apply(design, request));
+    }
+
+    private async Task EditAsync(Facet? facet)
+    {
+        var id = facet?.Id ?? Guid.CreateVersion7();
+        var saved = await Dialogs.EditAsync(facet is null ? "New Facet" : "Edit Facet", new DialogParameters<FacetDialog>
+        {
+            { x => x.Id, id },
+            { x => x.Facet, facet },
+        });
+        if (saved && facet is null) await SelectedIdChanged.InvokeAsync(id);
+    }
+
+    private async Task DeleteAsync(Facet facet)
+    {
+        if (!await Dialogs.ConfirmDeleteAsync(facet.Name.InEnglish())) return;
+        var request = new DeleteFacet(facet.Id, facet.Revision);
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => FacetHandlers.Apply(design, request)));
+    }
+}

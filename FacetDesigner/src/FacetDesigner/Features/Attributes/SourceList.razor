@@ -1,0 +1,44 @@
+@* An editable list of values. In a tree, each value has its own list below it. *@
+@using System.Collections.Immutable
+
+@for (var i = 0; i < Values.Count; i++)
+{
+    var index = i;
+    var item = Values[index];
+    var number = $"{Prefix}{index + 1}";
+    <div @key="index">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+            <MudTextField T="string" Label="@($"Value {number}")" Value="@item.Value"
+                          ValueChanged="text => SetAsync(index, item with { Value = text })" />
+            @if (Tree)
+            {
+                <MudIconButton Icon="@Icons.Material.Filled.SubdirectoryArrowRight" Size="Size.Small" title="Add below"
+                               aria-label="@($"Add below value {number}")"
+                               OnClick="() => SetAsync(index, item with { Children = item.Children.Add(Blank) })" />
+            }
+            <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" title="Remove"
+                           aria-label="@($"Remove value {number}")" OnClick="() => ValuesChanged.InvokeAsync(Values.RemoveAt(index))" />
+        </MudStack>
+        @if (Tree && !item.Children.IsEmpty)
+        {
+            <div class="ms-6">
+                <SourceList Values="item.Children" Tree="true" Prefix="@($"{number}.")"
+                            ValuesChanged="children => SetAsync(index, item with { Children = children })" />
+            </div>
+        }
+    </div>
+}
+
+@code {
+    public static readonly SourceValue Blank = new("", []);
+
+    [Parameter, EditorRequired] public ImmutableList<SourceValue> Values { get; set; } = [];
+    [Parameter] public EventCallback<ImmutableList<SourceValue>> ValuesChanged { get; set; }
+    [Parameter] public bool Tree { get; set; }
+
+    /// <summary>The number of the value above, such as "1." for values below value 1.</summary>
+    [Parameter] public string Prefix { get; set; } = "";
+
+    private Task SetAsync(int index, SourceValue value) =>
+        ValuesChanged.InvokeAsync(Values.SetItem(index, value with { Value = value.Value ?? "" }));
+}

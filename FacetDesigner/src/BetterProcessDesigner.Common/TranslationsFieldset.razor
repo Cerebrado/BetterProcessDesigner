@@ -1,0 +1,49 @@
+@* A titled table to enter a text in each language. English is required. *@
+
+<fieldset class="translations">
+    <legend>@Title</legend>
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Language</th>
+                <th scope="col">Text</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var code in Languages)
+            {
+                var name = LanguageCatalog.NameOf(code);
+                <tr @key="code">
+                    <th scope="row">@name@(code == LanguageCatalog.English ? " *" : "")</th>
+                    <td>
+                        <MudTextField T="string" Value="@Value.GetValueOrDefault(code)" ValueChanged="text => SetAsync(code, text)"
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" Lines="@(Multiline ? 2 : 1)" MaxLength="MaxLength" Immediate="Immediate"
+                                      ReadOnly="ReadOnly" AutoFocus="@(AutoFocus && code == LanguageCatalog.English)"
+                                      UserAttributes="@(new() { ["lang"] = code, ["aria-label"] = $"{Title} in {name}" })" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The codes of the languages to show, such as "en" and "es".</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Languages { get; set; } = [];
+
+    [Parameter, EditorRequired] public Texts Value { get; set; } = Texts.Empty;
+    [Parameter] public EventCallback<Texts> ValueChanged { get; set; }
+    [Parameter] public bool Multiline { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool AutoFocus { get; set; }
+
+    /// <summary>Report each keystroke, not only the text that was left.</summary>
+    [Parameter] public bool Immediate { get; set; }
+
+    /// <summary>Where the browser cuts the text without a message. Check the real limit when saving.</summary>
+    [Parameter] public int MaxLength { get; set; } = 100_000;
+
+    private Task SetAsync(string code, string? text) => ValueChanged.InvokeAsync(Value.SetItem(code, text ?? ""));
+}

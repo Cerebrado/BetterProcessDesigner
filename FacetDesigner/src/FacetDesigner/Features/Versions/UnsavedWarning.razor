@@ -1,0 +1,20 @@
+@* The browser asks before a reload or close would lose edits. *@
+@using Microsoft.AspNetCore.Components.Routing
+@inherits FacetDesigner.Components.Shared.DesignView
+@inject FacetDesigner.Features.Versions.VersionStore Versions
+
+<NavigationLock ConfirmExternalNavigation="Versions.HasUnsavedEdits" />
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Versions.Changed += Refresh;
+    }
+
+    public override void Dispose()
+    {
+        Versions.Changed -= Refresh;
+        base.Dispose();
+    }
+}

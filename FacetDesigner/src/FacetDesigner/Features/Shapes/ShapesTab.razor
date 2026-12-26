@@ -1,0 +1,70 @@
+@inherits DesignView
+@inject IDialogService Dialogs
+
+<TabHeader Text="Shapes" NewLabel="New shape" OnNew="() => EditAsync(null)" />
+
+@if (Shapes.Count == 0)
+{
+    <MudText>This Facet has no shapes yet.</MudText>
+}
+else
+{
+    <MudSimpleTable Dense="true" Elevation="0">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>SubType</th>
+                <th>Icon/Color</th>
+                <th class="actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var shape in Shapes)
+            {
+                <tr @key="shape.Id">
+                    <td class="item-name">
+                        <TranslatedText Label="Name" Value="shape.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                            OnSave="texts => SaveNameAsync(shape, texts)" />
+                    </td>
+                    <td>@shape.Type</td>
+                    <td>@shape.SubType</td>
+                    <td class="item-icon"><ItemIcon Icon="@shape.Icon" Color="@shape.Color" /></td>
+                    <td class="actions">
+                        <RowActions Name="@shape.Name.InEnglish()" OnEdit="() => EditAsync(shape)" OnDelete="() => DeleteAsync(shape)" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid FacetId { get; set; }
+
+    private List<Shape> Shapes =>
+    [
+        .. (Store.Current.Facets.Find(f => f.Id == FacetId)?.Shapes ?? [])
+            .OrderBy(s => s.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase),
+    ];
+
+    private Task EditAsync(Shape? shape) =>
+        Dialogs.EditAsync(shape is null ? "New shape" : "Edit shape", new DialogParameters<ShapeDialog>
+        {
+            { x => x.FacetId, FacetId },
+            { x => x.Shape, shape },
+        });
+
+    private Task<string?> SaveNameAsync(Shape shape, Texts name)
+    {
+        var request = new SaveShape(FacetId, shape.Id, shape.Revision, name, shape.Type, shape.SubType, shape.Icon, shape.Color);
+        return Store.ApplyAsync(design => ShapeHandlers.Apply(design, request));
+    }
+
+    private async Task DeleteAsync(Shape shape)
+    {
+        if (!await Dialogs.ConfirmDeleteAsync(shape.Name.InEnglish())) return;
+        var request = new DeleteShape(FacetId, shape.Id, shape.Revision);
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => ShapeHandlers.Apply(design, request)));
+    }
+}

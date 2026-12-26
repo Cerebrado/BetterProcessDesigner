@@ -1,0 +1,120 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+using FacetDesigner.Domain;
+
+namespace FacetDesigner.Storage;
+
+/// <summary>The design files of a folder: the versions, and the design to start with. Spec 004 has the format.</summary>
+public static partial class DesignFiles
+{
+    public const string Initial = "InitialDesign.json";
+
+    /// <summary>A version is named by the moment it was saved, in UTC. The names sort in that order.</summary>
+    public const string VersionFormat = "yyyy.MM.dd-HH.mm.ss.fff";
+
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, // a misspelt field would be lost silently
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public static string NameOf(string version) => $"design-{version}.json";
+
+    public static (string Version, string File)? Latest(string folder) => Directory.EnumerateFiles(folder, "design-*.json")
+        .Select(file => (File: file, Match: VersionFile().Match(Path.GetFileName(file))))
+        .Where(f => f.Match.Success)
+        .Select(f => ((string Version, string File)?)(f.Match.Groups[1].Value, f.File))
+        .OrderByDescending(f => f!.Value.Version, StringComparer.Ordinal)
+        .FirstOrDefault();
+
+    /// <summary>
+    /// The latest version, or the initial design when there is none, or an empty design when there is neither.
+    /// </summary>
+    public static (Design Design, string? Version) Load(string folder)
+    {
+        var latest = Latest(folder);
+        var file = latest?.File ?? Path.Combine(folder, Initial);
+        return (File.Exists(file) ? Read(file) : Design.Empty(), latest?.Version);
+    }
+
+    private static Design Read(string file)
+    {
+        try
+        {
+            var design = JsonSerializer.Deserialize<FileDesign>(File.ReadAllText(file), Json)
+                ?? throw new JsonException("The file is empty.");
+
+            var languages = design.Cultures.Select(Language).Prepend(LanguageCatalog.English).Distinct().ToImmutableList();
+            return new Design(0, languages, [.. design.Facets.Select(f => ToFacet(f, languages))]);
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or NullReferenceException or ArgumentException or FormatException)
+        {
+            throw new InvalidDataException($"The design in {file} can't be read. Repair the file, then start again. {e.Message}", e);
+        }
+    }
+
+    private static string Language(int culture) =>
+        LanguageCatalog.LanguageOf(culture) ?? throw new FormatException($"{culture} is not a known culture number.");
+
+    private static Texts Translated(Dictionary<string, string> texts, ImmutableList<string> languages) => Texts.Empty.AddRange(
+        texts.Select(t =>
+        {
+            var language = Language(int.Parse(t.Key, CultureInfo.InvariantCulture));
+            return languages.Contains(language)
+                ? KeyValuePair.Create(language, t.Value)
+                : throw new FormatException($"The culture {t.Key} is used but is not in Cultures.");
+        }));
+
+    private static Facet ToFacet(FileFacet facet, ImmutableList<string> languages) => new(
+        facet.Id, 1, Translated(facet.Name, languages), facet.Hierarchy, facet.Diagram, facet.Versionable,
+        [.. facet.AttributeGroups.Select(g => new AttributeGroup(g.Id, 1, Translated(g.Name, languages)))],
+        [.. facet.AttributeGroups.SelectMany(g => g.Attributes.Select(a => new FacetAttribute(
+            a.Id, 1, g.Id, Translated(a.Name, languages), Translated(a.Description, languages), a.DataType,
+            ToSource(a.Source), a.MultiCulture, a.Readonly, a.Searchable, a.System)))],
+        [.. facet.Hierarchies.Select(l => new HierarchyLevel(
+            l.Id, 1, Translated(l.Name, languages), Translated(l.Description, languages), l.Icon, l.Color))],
+        [.. facet.Shapes.Select(s => new Shape(s.Id, 1, Translated(s.Name, languages), s.Type, s.SubType, s.Icon, s.Color))],
+        facet.System);
+
+    private static AttributeSource? ToSource(FileSource? source) => source is null
+        ? null
+        : new(source.FacetId, source.Values is null ? null : [.. source.Values.Select(ToValue)]);
+
+    // A list holds plain texts, a tree holds objects with children.
+    private static SourceValue ToValue(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.String) return new(value.GetString()!, []);
+        var branch = value.Deserialize<FileBranch>(Json) ?? throw new JsonException("A value is null.");
+        return new(branch.Value, [.. branch.Children.Select(ToValue)]);
+    }
+
+    [GeneratedRegex(@"^design-(\d{4}\.\d{2}\.\d{2}-\d{2}\.\d{2}\.\d{2}\.\d{3})\.json$", RegexOptions.IgnoreCase)]
+    private static partial Regex VersionFile();
+
+    private sealed record FileDesign(List<int> Cultures, List<FileFacet> Facets, string? Version = null);
+
+    private sealed record FileFacet(
+        Guid Id, bool System, Dictionary<string, string> Name, bool Hierarchy, bool Diagram, bool Versionable,
+        List<FileLevel> Hierarchies, List<FileShape> Shapes, List<FileGroup> AttributeGroups);
+
+    private sealed record FileGroup(Guid Id, Dictionary<string, string> Name, List<FileAttribute> Attributes);
+
+    private sealed record FileAttribute(
+        Guid Id, bool System, Dictionary<string, string> Name, Dictionary<string, string> Description, DataType DataType,
+        FileSource? Source, bool MultiCulture, bool Readonly, bool Searchable);
+
+    private sealed record FileSource(Guid? FacetId = null, List<JsonElement>? Values = null);
+
+    private sealed record FileBranch(string Value, List<JsonElement> Children);
+
+    private sealed record FileLevel(
+        Guid Id, int Level, Dictionary<string, string> Name, Dictionary<string, string> Description, string? Icon, string? Color);
+
+    private sealed record FileShape(
+        Guid Id, Dictionary<string, string> Name, ShapeType Type, ShapeSubType? SubType, string? Icon, string? Color);
+}

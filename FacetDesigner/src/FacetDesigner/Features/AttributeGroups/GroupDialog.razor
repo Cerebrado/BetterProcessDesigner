@@ -1,0 +1,32 @@
+@inject DesignStore Store
+
+<EditDialog OnSave="SaveAsync">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+        <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" Immediate="true" />
+        <NewNameIcon Name="@_name.InEnglish()" Existing="Existing" />
+    </MudStack>
+</EditDialog>
+
+@code {
+    private Texts _name = Texts.Empty;
+
+    [Parameter, EditorRequired] public Guid FacetId { get; set; }
+
+    /// <summary>The ID for a new group, or the one being edited.</summary>
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+
+    /// <summary>The group to edit, or null to create one.</summary>
+    [Parameter] public AttributeGroup? Group { get; set; }
+
+    private IEnumerable<string> Existing =>
+        Store.Current.Facets.Find(f => f.Id == FacetId)?.Groups.Select(g => g.Name.InEnglish()) ?? [];
+
+    protected override void OnInitialized()
+    {
+        if (Group is not null) _name = Group.Name;
+    }
+
+    private Task<string?> SaveAsync() => Store.ApplyAsync(design => Group is null
+        ? GroupHandlers.Apply(design, new AddGroup(FacetId, Id, _name))
+        : GroupHandlers.Apply(design, new RenameGroup(FacetId, Id, Group.Revision, _name)));
+}

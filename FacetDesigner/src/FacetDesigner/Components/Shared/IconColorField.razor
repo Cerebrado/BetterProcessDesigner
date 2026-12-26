@@ -1,0 +1,33 @@
+@using MudBlazor.Utilities
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+    <ItemIcon Icon="@Icon" Color="@Color" />
+    <MudAutocomplete T="string" Label="Icon" Value="Icon" ValueChanged="IconChanged" SearchFunc="SearchAsync"
+                     MaxItems="MaxMatches" Clearable="true" ResetValueOnEmptyText="true" SelectOnActivation="false">
+        <ItemTemplate Context="name">
+            <MudIcon Icon="@IconCatalog.Svg(name)" Class="me-2" /> @name
+        </ItemTemplate>
+    </MudAutocomplete>
+    <MudColorPicker Label="Color" Value="@(Color is null ? null : new MudColor(Color))" ValueChanged="SetColorAsync"
+                    ShowAlpha="false" ColorPickerMode="ColorPickerMode.HEX" />
+    @if (Color is not null)
+    {
+        <MudIconButton Icon="@Icons.Material.Filled.FormatColorReset" title="Remove color" aria-label="Remove color"
+                       OnClick="() => ColorChanged.InvokeAsync(null)" />
+    }
+</MudStack>
+
+@code {
+    private const int MaxMatches = 30;
+
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public EventCallback<string?> IconChanged { get; set; }
+    [Parameter] public string? Color { get; set; }
+    [Parameter] public EventCallback<string?> ColorChanged { get; set; }
+
+    private static Task<IEnumerable<string>> SearchAsync(string? text, CancellationToken cancel) => Task.FromResult(
+        TextSearch.Find(IconCatalog.Names, text, name => name));
+
+    private Task SetColorAsync(MudColor? color) =>
+        ColorChanged.InvokeAsync(color?.ToString(MudColorOutputFormats.Hex).ToUpperInvariant());
+}

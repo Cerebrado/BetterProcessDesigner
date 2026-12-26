@@ -1,0 +1,53 @@
+{
+  "Version": "2026.12.26-15.30.00.000",
+  "Cultures": [1033, 3082],
+  "Facets": [
+    {
+      "Id": "0193f1c2-0000-7000-8000-000000000021",
+      "System": false,
+      "Name": { "1033": "Processes", "3082": "Procesos" },
+      "Hierarchy": true,
+      "Diagram": true,
+      "Versionable": true,
+      "Hierarchies": [
+        {
+          "Id": "0193f1c2-0000-7000-8000-000000000040",
+          "Level": 1,
+          "Name": { "1033": "Process area" },
+          "Description": { "1033": "The highest level" },
+          "Icon": "AccountTree",
+          "Color": "#1976D2"
+        }
+      ],
+      "Shapes": [
+        {
+          "Id": "0193f1c2-0000-7000-8000-000000000050",
+          "Name": { "1033": "User task" },
+          "Type": "Task",
+          "SubType": "User",
+          "Icon": "Person",
+          "Color": "#388E3C"
+        }
+      ],
+      "AttributeGroups": [
+        {
+          "Id": "0193f1c2-0000-7000-8000-000000000010",
+          "Name": { "1033": "General" },
+          "Attributes": [
+            {
+              "Id": "0193f1c2-0000-7000-8000-000000000031",
+              "System": false,
+              "Name": { "1033": "Priority", "3082": "Prioridad" },
+              "Description": { "1033": "How important the process is" },
+              "DataType": "SingleSelectionValue",
+              "Source": { "Values": ["Low", "Medium", "High"] },
+              "MultiCulture": false,
+              "Readonly": false,
+              "Searchable": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

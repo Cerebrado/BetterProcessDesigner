@@ -1,0 +1,22 @@
+@* The popup behind the link of TranslatedText. *@
+
+<EditDialog OnSave="@(ReadOnly ? null : SaveAsync)">
+    <TranslationsFieldset Title="@Label" Languages="Languages" @bind-Value="_value" Multiline="Multiline"
+                          ReadOnly="ReadOnly" MaxLength="MaxLength" />
+</EditDialog>
+
+@code {
+    private Texts _value = Texts.Empty;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public Texts Value { get; set; } = Texts.Empty;
+    [Parameter, EditorRequired] public IReadOnlyList<string> Languages { get; set; } = [];
+    [Parameter, EditorRequired] public Func<Texts, Task<string?>> OnSave { get; set; } = null!;
+    [Parameter] public bool Multiline { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public int MaxLength { get; set; }
+
+    protected override void OnInitialized() => _value = Value;
+
+    private Task<string?> SaveAsync() => OnSave(_value);
+}

@@ -1,0 +1,53 @@
+@inject DesignStore Store
+
+<EditDialog OnSave="SaveAsync">
+    <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" />
+    <MudSelect T="ShapeType?" Label="Type *" Value="_type" ValueChanged="SetType">
+        @foreach (var type in Enum.GetValues<ShapeType>())
+        {
+            <MudSelectItem T="ShapeType?" Value="type">@type</MudSelectItem>
+        }
+    </MudSelect>
+    <MudSelect T="ShapeSubType?" Label="@(SubTypes.Count > 0 ? "SubType *" : "SubType")" Value="SubType" ValueChanged="s => SubType = s" Disabled="SubTypes.Count == 0">
+        @foreach (var subType in SubTypes)
+        {
+            <MudSelectItem T="ShapeSubType?" Value="subType">@subType</MudSelectItem>
+        }
+    </MudSelect>
+    <IconColorField @bind-Icon="_icon" @bind-Color="_color" />
+</EditDialog>
+
+@code {
+    private readonly Guid _newId = Guid.CreateVersion7();
+    private Texts _name = Texts.Empty;
+    private ShapeType? _type;
+    private string? _icon;
+    private string? _color;
+
+    [Parameter, EditorRequired] public Guid FacetId { get; set; }
+
+    /// <summary>The shape to edit, or null to create one.</summary>
+    [Parameter] public Shape? Shape { get; set; }
+
+    public IReadOnlyList<ShapeSubType> SubTypes => _type is { } type ? ShapeTypes.SubTypesOf(type) : [];
+
+    public ShapeSubType? SubType { get; private set; }
+
+    protected override void OnInitialized()
+    {
+        if (Shape is null) return;
+        (_name, _type, SubType, _icon, _color) = (Shape.Name, Shape.Type, Shape.SubType, Shape.Icon, Shape.Color);
+    }
+
+    private void SetType(ShapeType? type)
+    {
+        if (type != _type) SubType = null;
+        _type = type;
+    }
+
+    private Task<string?> SaveAsync()
+    {
+        var request = new SaveShape(FacetId, Shape?.Id ?? _newId, Shape?.Revision, _name, _type, SubType, _icon, _color);
+        return Store.ApplyAsync(design => ShapeHandlers.Apply(design, request));
+    }
+}

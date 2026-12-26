@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BetterProcessDesigner.Common/BetterProcessDesigner.Common.csproj" />
+    <Project Path="src/FacetDesigner/FacetDesigner.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FacetDesigner.Tests/FacetDesigner.Tests.csproj" />
+  </Folder>
+</Solution>

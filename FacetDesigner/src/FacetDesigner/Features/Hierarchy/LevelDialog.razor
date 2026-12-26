@@ -1,0 +1,49 @@
+@inject DesignStore Store
+
+<EditDialog OnSave="SaveAsync">
+    @if (Level is not null)
+    {
+        <MudSelect T="int" Label="Level" @bind-Value="_position" HelperText="1 is the highest level">
+            @foreach (var position in Enumerable.Range(1, _count))
+            {
+                <MudSelectItem T="int" Value="position">@position</MudSelectItem>
+            }
+        </MudSelect>
+    }
+    <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" />
+    <TranslationsFieldset Title="Description" Languages="Store.Current.Languages" @bind-Value="_description" Multiline="true" />
+    <IconColorField @bind-Icon="_icon" @bind-Color="_color" />
+</EditDialog>
+
+@code {
+    private readonly Guid _newId = Guid.CreateVersion7();
+    private int _originalPosition;
+    private int _position;
+    private int _count;
+    private Texts _name = Texts.Empty;
+    private Texts _description = Texts.Empty;
+    private string? _icon;
+    private string? _color;
+
+    [Parameter, EditorRequired] public Guid FacetId { get; set; }
+
+    /// <summary>The level to edit, or null to create one.</summary>
+    [Parameter] public HierarchyLevel? Level { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Level is null) return;
+        var levels = Store.Current.Facets.Find(f => f.Id == FacetId)?.Levels ?? [];
+        _count = levels.Count;
+        _originalPosition = _position = levels.FindIndex(l => l.Id == Level.Id) + 1;
+        (_name, _description, _icon, _color) = (Level.Name, Level.Description, Level.Icon, Level.Color);
+    }
+
+    private Task<string?> SaveAsync()
+    {
+        // Only a position the user picked is sent, so editing a name never undoes someone else's move.
+        int? position = _position == _originalPosition ? null : _position;
+        var request = new SaveLevel(FacetId, Level?.Id ?? _newId, Level?.Revision, position, _name, _description, _icon, _color);
+        return Store.ApplyAsync(design => LevelHandlers.Apply(design, request));
+    }
+}

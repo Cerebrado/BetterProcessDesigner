@@ -1,0 +1,69 @@
+@inherits DesignView
+@inject IDialogService Dialogs
+
+<TabHeader Text="Hierarchy" NewLabel="New level" OnNew="() => EditAsync(null)" />
+
+@if (Levels.Count == 0)
+{
+    <MudText>This Facet has no levels yet.</MudText>
+}
+else
+{
+    <MudSimpleTable Dense="true" Elevation="0">
+        <thead>
+            <tr>
+                <th>Level</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Icon/Color</th>
+                <th class="actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var (index, level) in Levels.Index())
+            {
+                <tr @key="level.Id">
+                    <td class="item-level">@(index + 1)</td>
+                    <td class="item-name">
+                        <TranslatedText Label="Name" Value="level.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                            OnSave="texts => SaveTextsAsync(level, texts, level.Description)" />
+                    </td>
+                    <td>
+                        <TranslatedText Label="Description" Value="level.Description" Languages="Store.Current.Languages" Multiline="true"
+                            OnSave="texts => SaveTextsAsync(level, level.Name, texts)" />
+                    </td>
+                    <td class="item-icon"><ItemIcon Icon="@level.Icon" Color="@level.Color" /></td>
+                    <td class="actions">
+                        <RowActions Name="@level.Name.InEnglish()" OnEdit="() => EditAsync(level)" OnDelete="() => DeleteAsync(level)" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid FacetId { get; set; }
+
+    private IReadOnlyList<HierarchyLevel> Levels => Store.Current.Facets.Find(f => f.Id == FacetId)?.Levels ?? [];
+
+    private Task EditAsync(HierarchyLevel? level) =>
+        Dialogs.EditAsync(level is null ? "New level" : "Edit level", new DialogParameters<LevelDialog>
+        {
+            { x => x.FacetId, FacetId },
+            { x => x.Level, level },
+        });
+
+    private Task<string?> SaveTextsAsync(HierarchyLevel level, Texts name, Texts description)
+    {
+        var request = new SaveLevel(FacetId, level.Id, level.Revision, null, name, description, level.Icon, level.Color);
+        return Store.ApplyAsync(design => LevelHandlers.Apply(design, request));
+    }
+
+    private async Task DeleteAsync(HierarchyLevel level)
+    {
+        if (!await Dialogs.ConfirmDeleteAsync(level.Name.InEnglish())) return;
+        var request = new DeleteLevel(FacetId, level.Id, level.Revision);
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => LevelHandlers.Apply(design, request)));
+    }
+}

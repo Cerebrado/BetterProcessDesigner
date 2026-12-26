@@ -1,0 +1,34 @@
+@inherits DesignView
+@inject VersionStore Versions
+@inject IDialogService Dialogs
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mt-4">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save"
+               Disabled="@(Store.Current.Facets.IsEmpty || !Versions.HasUnsavedChanges)" OnClick="SaveAsync">Save</MudButton>
+    <MudText Typo="Typo.body2">@Status</MudText>
+</MudStack>
+
+@code {
+    private string Status => Versions.Latest is null ? "Not saved yet"
+        : Versions.HasUnsavedChanges ? $"Version {Versions.Latest}, unsaved changes"
+        : $"Version {Versions.Latest}";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Versions.Changed += Refresh;
+    }
+
+    public override void Dispose()
+    {
+        Versions.Changed -= Refresh;
+        base.Dispose();
+    }
+
+    private async Task SaveAsync()
+    {
+        var revision = Store.Current.Revision;
+        if (!await Dialogs.ConfirmAsync("Save", "Save the design as a new version?", "Save")) return;
+        await Dialogs.ShowErrorAsync(Versions.SaveAsync(revision));
+    }
+}

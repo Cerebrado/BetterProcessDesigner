@@ -1,0 +1,63 @@
+@page "/"
+@using FacetDesigner.Domain
+@using FacetDesigner.Features.Facets
+@using FacetDesigner.Features.Hierarchy
+@using FacetDesigner.Features.Shapes
+@using FacetDesigner.Features.Versions
+@using FacetDesigner.Features.Attributes
+@inherits DesignView
+
+<PageTitle>Facet Designer</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" lg="5">
+        <MudPaper Class="pa-4">
+            <FacetGrid Facets="_facets" SelectedId="_selected?.Id" SelectedIdChanged="Select" />
+            <SaveBar />
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" lg="7">
+        <MudPaper Class="pa-4">
+            @if (_selected is null)
+            {
+                <MudText>Create a Facet to get started.</MudText>
+            }
+            else
+            {
+                @* A new key starts again on the first tab, because the set of tabs can differ. *@
+                <MudTabs @key="(_selected.Id, _selected.HasHierarchy, _selected.HasDiagram)" TabPanelsClass="pt-4">
+                    <MudTabPanel Text="Attributes"><AttributesTab FacetId="_selected.Id" /></MudTabPanel>
+                    @if (_selected.HasHierarchy)
+                    {
+                        <MudTabPanel Text="Hierarchy"><HierarchyTab FacetId="_selected.Id" /></MudTabPanel>
+                    }
+                    @if (_selected.HasDiagram)
+                    {
+                        <MudTabPanel Text="Shapes"><ShapesTab FacetId="_selected.Id" /></MudTabPanel>
+                    }
+                </MudTabs>
+            }
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private IReadOnlyList<Facet> _facets = [];
+    private Facet? _selected;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Load(null);
+    }
+
+    private void Select(Guid? id) => Load(id);
+
+    protected override void OnDesignChanged() => Load(_selected?.Id);
+
+    private void Load(Guid? selectedId)
+    {
+        _facets = [.. Store.Current.Facets.OrderBy(f => f.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase)];
+        _selected = _facets.FirstOrDefault(f => f.Id == selectedId) ?? _facets.FirstOrDefault();
+    }
+}

@@ -1,0 +1,98 @@
+@inject DesignStore Store
+
+<EditDialog OnSave="SaveAsync">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+        <MudAutocomplete T="string" @bind-Value="_group" TextChanged="text => _typedGroup = text" Label="Group *" SearchFunc="SearchGroupsAsync" CoerceValue="true"
+                         Clearable="true" SelectOnActivation="false" MaxLength="Rules.MaxNameLength" HelperText="Choose a group or type a new one">
+            <ItemTemplate Context="name">
+                @(GroupExists(name) ? name : $"Create \"{name}\"")
+            </ItemTemplate>
+        </MudAutocomplete>
+        <NewNameIcon Name="@_typedGroup" Existing="Groups.Select(g => g.Name.InEnglish())" Text="This group is new. Saving creates it." />
+    </MudStack>
+    <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" />
+    <TranslationsFieldset Title="Description" Languages="Store.Current.Languages" @bind-Value="_description" Multiline="true" />
+    <MudSelect T="DataType" Label="DataType" Value="_type" ValueChanged="SetType" ToStringFunc="DataTypes.Label">
+        @foreach (var type in Enum.GetValues<DataType>())
+        {
+            <MudSelectItem T="DataType" Value="type">@DataTypes.Label(type)</MudSelectItem>
+        }
+    </MudSelect>
+    <SourceEditor Kind="DataTypes.SourceOf(_type)" @bind-Value="_source" />
+    @if (DataTypes.CanBeMultiCulture(_type))
+    {
+        <MudSwitch @bind-Value="_multiCulture" Label="MultiCulture" Color="Color.Primary" />
+    }
+    <MudSwitch @bind-Value="_readonly" Label="Readonly" Color="Color.Primary" />
+    <MudSwitch @bind-Value="_searchable" Label="Searchable" Color="Color.Primary" />
+</EditDialog>
+
+@code {
+    private string? _group;
+    private string? _typedGroup;
+
+    // The groups this popup has shown, so one that is renamed meanwhile isn't created again under its old name.
+    private readonly Dictionary<string, Guid> _shownGroups = new(StringComparer.OrdinalIgnoreCase);
+
+    private Texts _name = Texts.Empty;
+    private Texts _description = Texts.Empty;
+    private DataType _type;
+    private AttributeSource? _source;
+    private bool _multiCulture;
+    private bool _readonly;
+    private bool _searchable;
+
+    [Parameter, EditorRequired] public Guid FacetId { get; set; }
+
+    /// <summary>The ID for a new attribute, or the one being edited.</summary>
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+
+    /// <summary>The attribute to edit, or null to create one.</summary>
+    [Parameter] public FacetAttribute? Attribute { get; set; }
+
+    /// <summary>The group a new attribute starts in.</summary>
+    [Parameter] public Guid? GroupId { get; set; }
+
+    private IEnumerable<AttributeGroup> Groups => Store.Current.Facets.Find(f => f.Id == FacetId)?.Groups ?? [];
+
+    protected override void OnInitialized()
+    {
+        RememberGroups();
+        var groupId = Attribute?.GroupId ?? GroupId;
+        _group = _typedGroup = Groups.FirstOrDefault(g => g.Id == groupId)?.Name.InEnglish();
+        if (Attribute is null) return;
+        (_name, _description, _type, _source) = (Attribute.Name, Attribute.Description, Attribute.DataType, Attribute.Source);
+        (_multiCulture, _readonly, _searchable) = (Attribute.MultiCulture, Attribute.Readonly, Attribute.Searchable);
+    }
+
+    private void SetType(DataType type)
+    {
+        if (DataTypes.SourceOf(type) != DataTypes.SourceOf(_type)) _source = null;
+        if (!DataTypes.CanBeMultiCulture(type)) _multiCulture = false;
+        _type = type;
+    }
+
+    // A new name comes first, because Enter picks the first one.
+    private Task<IEnumerable<string>> SearchGroupsAsync(string? text, CancellationToken cancel)
+    {
+        RememberGroups();
+        var found = TextSearch.Find(
+            Groups.Select(g => g.Name.InEnglish()).Order(StringComparer.CurrentCultureIgnoreCase), text, name => name);
+        return Task.FromResult(string.IsNullOrWhiteSpace(text) || GroupExists(text.Trim()) ? found : found.Prepend(text.Trim()));
+    }
+
+    private bool GroupExists(string name) => Groups.Any(g => Rules.SameName(g.Name.InEnglish(), name));
+
+    private void RememberGroups()
+    {
+        foreach (var group in Groups) _shownGroups.TryAdd(group.Name.InEnglish(), group.Id);
+    }
+
+    private Task<string?> SaveAsync()
+    {
+        Guid? groupId = _shownGroups.TryGetValue(_group?.Trim() ?? "", out var id) ? id : null;
+        var request = new SaveAttribute(FacetId, Id, Attribute?.Revision, _group, _name, _description,
+            _type, _source, _multiCulture, _readonly, _searchable, groupId);
+        return Store.ApplyAsync(design => AttributeHandlers.Apply(design, request));
+    }
+}

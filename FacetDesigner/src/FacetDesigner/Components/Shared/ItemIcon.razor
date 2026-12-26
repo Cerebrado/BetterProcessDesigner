@@ -1,0 +1,12 @@
+@* An item's icon in its color. A color without an icon shows as a circle. *@
+
+@if (Icon is not null || Color is not null)
+{
+    <MudIcon Icon="@(IconCatalog.Svg(Icon) ?? Icons.Material.Filled.Circle)" Style="@(Color is null ? null : $"color:{Color}")"
+             Title="@Icon" />
+}
+
+@code {
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? Color { get; set; }
+}

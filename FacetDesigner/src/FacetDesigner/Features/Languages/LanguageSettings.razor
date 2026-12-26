@@ -1,0 +1,51 @@
+@inherits DesignView
+@inject IDialogService Dialogs
+
+<MudText Typo="Typo.h6" HtmlTag="h2">Languages</MudText>
+<MudText Typo="Typo.body2" Class="mb-2">Names and descriptions can be entered in each of these languages.</MudText>
+
+<MudSimpleTable Dense="true" Elevation="0">
+    <tbody>
+        @foreach (var code in Store.Current.Languages)
+        {
+            var name = LanguageCatalog.NameOf(code);
+            <tr @key="code">
+                <td>@name</td>
+                <td class="actions">
+                    @if (code == LanguageCatalog.English)
+                    {
+                        <MudText Typo="Typo.body2">Always included</MudText>
+                    }
+                    else
+                    {
+                        <MudButton Size="Size.Small" aria-label="@($"Remove {name}")" OnClick="() => RemoveAsync(code)">Remove</MudButton>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</MudSimpleTable>
+
+<MudAutocomplete @ref="_picker" T="string" Label="Add a language" Value="null" ValueChanged="AddAsync" SearchFunc="SearchAsync"
+                 ToStringFunc="@(code => code is null ? "" : LanguageCatalog.NameOf(code))" MaxItems="null" ResetValueOnEmptyText="true" SelectOnActivation="false" />
+
+@code {
+    private MudAutocomplete<string> _picker = null!;
+
+    private Task<IEnumerable<string>> SearchAsync(string? text, CancellationToken cancel) => Task.FromResult(
+        TextSearch.Find(LanguageCatalog.Codes.Except(Store.Current.Languages), text, LanguageCatalog.NameOf));
+
+    private async Task AddAsync(string? code)
+    {
+        if (code is null) return;
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(d => LanguageHandlers.Apply(d, new AddLanguage(code))));
+        await _picker.ClearAsync();
+    }
+
+    private async Task RemoveAsync(string code)
+    {
+        var texts = LanguageHandlers.CountTexts(Store.Current, code);
+        if (!await Dialogs.ConfirmAsync("Remove", $"Remove {LanguageCatalog.NameOf(code)}? {texts} texts will be deleted.", "Remove")) return;
+        await Dialogs.ShowErrorAsync(Store.ApplyAsync(d => LanguageHandlers.Apply(d, new RemoveLanguage(code))));
+    }
+}

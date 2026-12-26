@@ -1,0 +1,14 @@
+@* A green check for yes, a black X for no. *@
+
+@if (Value)
+{
+    <MudIcon Icon="@Icons.Material.Filled.Check" Color="Color.Success" Size="Size.Small" Title="Yes" />
+}
+else
+{
+    <MudIcon Icon="@Icons.Material.Filled.Close" Style="color:black" Size="Size.Small" Title="No" />
+}
+
+@code {
+    [Parameter, EditorRequired] public bool Value { get; set; }
+}

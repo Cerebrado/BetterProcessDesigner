@@ -1,0 +1,26 @@
+@inject DesignStore Store
+
+<EditDialog OnSave="SaveAsync">
+    <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" />
+</EditDialog>
+
+@code {
+    private Texts _name = Texts.Empty;
+
+    /// <summary>The ID for a new Facet, or the one being edited.</summary>
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+
+    /// <summary>The Facet to edit, or null to create one.</summary>
+    [Parameter] public Facet? Facet { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Facet is not null) _name = Facet.Name;
+    }
+
+    private Task<string?> SaveAsync()
+    {
+        var request = new SaveFacet(Id, Facet?.Revision, _name);
+        return Store.ApplyAsync(design => FacetHandlers.Apply(design, request));
+    }
+}

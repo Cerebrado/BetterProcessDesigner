@@ -1,0 +1,34 @@
+@inject DesignStore Store
+
+@switch (Kind)
+{
+    case SourceKind.Facet:
+        <MudSelect T="Guid?" Label="Source *" Value="Value?.FacetId"
+                   ValueChanged="id => ValueChanged.InvokeAsync(new AttributeSource(id, null))">
+            @foreach (var facet in Store.Current.Facets.OrderBy(f => f.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase))
+            {
+                <MudSelectItem T="Guid?" Value="facet.Id">@facet.Name.InEnglish()</MudSelectItem>
+            }
+        </MudSelect>
+        break;
+
+    case SourceKind.Values or SourceKind.Tree:
+        <div>
+            <MudText Typo="Typo.subtitle2">Source</MudText>
+            <SourceList Values="Values" ValuesChanged="SetAsync" Tree="Kind == SourceKind.Tree" />
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="() => SetAsync(Values.Add(SourceList.Blank))">Add value</MudButton>
+        </div>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public SourceKind Kind { get; set; }
+    [Parameter] public AttributeSource? Value { get; set; }
+    [Parameter] public EventCallback<AttributeSource?> ValueChanged { get; set; }
+
+    private System.Collections.Immutable.ImmutableList<SourceValue> Values => Value?.Values ?? [];
+
+    private Task SetAsync(System.Collections.Immutable.ImmutableList<SourceValue> values) =>
+        ValueChanged.InvokeAsync(new AttributeSource(null, values));
+}

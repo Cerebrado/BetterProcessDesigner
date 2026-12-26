@@ -1,0 +1,7 @@
+<MudPopoverProvider />
+<MudDialogProvider />
+<div id="page">@ChildContent</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

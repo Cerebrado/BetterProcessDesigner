@@ -1,0 +1,12 @@
+@* A tab's title and its New button. *@
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+    <MudText Typo="Typo.h6" HtmlTag="h2">@Text</MudText>
+    <MudButton StartIcon="@Icons.Material.Filled.Add" Color="Color.Primary" aria-label="@NewLabel" OnClick="OnNew">New</MudButton>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter, EditorRequired] public string NewLabel { get; set; } = "";
+    [Parameter, EditorRequired] public EventCallback OnNew { get; set; }
+}
