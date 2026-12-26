@@ -1,7 +1,8 @@
 @inject DesignStore Store
 
 <EditDialog OnSave="SaveAsync">
-    <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" />
+    <MudTextField T="string" Label="SysName *" @bind-Value="_sysName" MaxLength="Rules.MaxNameLength" AutoFocus="Shape is null" />
+    <TranslationsFieldset Title="SysName translations" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="Shape is not null" />
     <MudSelect T="ShapeType?" Label="Type *" Value="_type" ValueChanged="SetType">
         @foreach (var type in Enum.GetValues<ShapeType>())
         {
@@ -19,6 +20,7 @@
 
 @code {
     private readonly Guid _newId = Guid.CreateVersion7();
+    private string? _sysName;
     private Texts _name = Texts.Empty;
     private ShapeType? _type;
     private string? _icon;
@@ -36,6 +38,7 @@
     protected override void OnInitialized()
     {
         if (Shape is null) return;
+        _sysName = Shape.SysName;
         (_name, _type, SubType, _icon, _color) = (Shape.Name, Shape.Type, Shape.SubType, Shape.Icon, Shape.Color);
     }
 
@@ -47,7 +50,7 @@
 
     private Task<string?> SaveAsync()
     {
-        var request = new SaveShape(FacetId, Shape?.Id ?? _newId, Shape?.Revision, _name, _type, SubType, _icon, _color);
+        var request = new SaveShape(FacetId, Shape?.Id ?? _newId, Shape?.Revision, _name, _type, SubType, _icon, _color, _sysName ?? "");
         return Store.ApplyAsync(design => ShapeHandlers.Apply(design, request));
     }
 }

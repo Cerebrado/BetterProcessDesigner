@@ -31,7 +31,7 @@ public class CommonControlTests : UiTest
 
         Assert.Equal("Name", Screen.Find("#page fieldset legend").TextContent.Trim());
         Assert.Equal(["Language", "Text"], Screen.FindAll("#page thead th").Select(h => h.TextContent.Trim()));
-        Assert.Equal(["English *", "Spanish", "German"], Screen.FindAll("#page tbody th").Select(h => h.TextContent.Trim()));
+        Assert.Equal(["English", "Spanish", "German"], Screen.FindAll("#page tbody th").Select(h => h.TextContent.Trim()));
         Assert.Equal(["Systems", "Sistemas", ""], Screen.FindAll("#page tbody input").Select(i => i.GetAttribute("value") ?? ""));
     }
 
@@ -59,7 +59,7 @@ public class CommonControlTests : UiTest
         OpenText(En("Systems").Add("es", " ").Add("fr", "Systèmes")); // blank, and a language that isn't in the list
 
         Assert.Contains("Systems", Page);
-        Assert.Equal("(1/3)", Screen.Find("#page button").TextContent.Trim());
+        Assert.Equal("(1/3)", Screen.Find("#page .translations-count").TextContent.Trim());
     }
 
     [Fact]

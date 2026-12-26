@@ -52,6 +52,31 @@ h1:focus {
     text-decoration: underline;
 }
 
+/* On a wide screen the Facets take what their grid needs, and the tabs take the rest. */
+@media (min-width: 1280px) {
+    .mud-grid > .mud-grid-item.facets-panel {
+        flex: 0 0 500px;
+        max-width: 500px;
+    }
+
+    .mud-grid > .mud-grid-item.design-panel {
+        flex: 1 1 0;
+        max-width: none;
+        min-width: 0;
+    }
+}
+
+/* A SysName and its count stay on one line. */
+.facet-grid td:first-child,
+td.group-name,
+td.item-name {
+    white-space: nowrap;
+}
+
+tbody tr[aria-selected] {
+    cursor: pointer;
+}
+
 tr.selected-row {
     background-color: var(--mud-palette-primary-hover);
     font-weight: 600;
@@ -108,4 +133,10 @@ tr.selected-row td.actions {
 
 .facet-grid .mud-switch-disabled.mud-checked + .mud-switch-track {
     background-color: var(--mud-palette-success) !important;
+}
+
+/* MudBlazor greys a disabled button, which cannot be seen on the app bar. */
+.mud-appbar .mud-button-root.mud-button-outlined:disabled {
+    color: rgba(255, 255, 255, .55) !important;
+    border-color: rgba(255, 255, 255, .35) !important;
 }

@@ -33,7 +33,7 @@ public class MainScreenTests : UiTest
         Open<Home>();
 
         Click("New Facet");
-        Field("Name").Change("Processes");
+        Field("SysName").Change("Processes");
         ClickInDialog("Save");
 
         DialogCloses();
@@ -48,10 +48,10 @@ public class MainScreenTests : UiTest
         Open<Home>();
 
         Click("New Facet");
-        Field("Name").Change("processes");
+        Field("SysName").Change("processes");
         ClickInDialog("Save");
 
-        Eventually(() => Assert.Contains("A Facet with this name already exists.", Dialog.TextContent));
+        Eventually(() => Assert.Contains("A Facet with this SysName already exists.", Dialog.TextContent));
         Assert.Single(Store.Current.Facets);
     }
 
@@ -85,7 +85,7 @@ public class MainScreenTests : UiTest
         Screen.FindAll("#page .mud-tab")[2].Click();
         Eventually(() => Assert.Equal("Shapes", ActiveTab));
 
-        Click("B");
+        SelectRow("B");
 
         Eventually(() => Assert.Equal(["Attributes"], Tabs));
         Assert.Equal("Attributes", ActiveTab);
@@ -110,7 +110,7 @@ public class MainScreenTests : UiTest
     {
         await Given(Facet("A"), Facet("B"), Facet("C"));
         Open<Home>();
-        Click("C");
+        SelectRow("C");
 
         Click("Delete C");
         ClickInDialog("Delete");
@@ -138,7 +138,7 @@ public class MainScreenTests : UiTest
     {
         await Given(Facet("A"), Facet("B"));
         Open<Home>();
-        Click("B");
+        SelectRow("B");
 
         await Store.ApplyAsync(d => Ok(d with { Facets = d.Facets.RemoveAt(1) }));
 
@@ -151,15 +151,15 @@ public class MainScreenTests : UiTest
         Open<Home>();
 
         Click("New Facet");
-        Field("Name").Blur();
+        Field("SysName").Blur();
 
         Assert.Empty(Dialog.QuerySelectorAll(".mud-input-error"));
         ClickInDialog("Save");
-        Eventually(() => Assert.Contains("Enter the name in English.", Dialog.TextContent));
+        Eventually(() => Assert.Contains("Enter a SysName.", Dialog.TextContent));
     }
 
     [Fact]
-    public async Task Facet_popups_have_only_the_name()
+    public async Task Facet_popups_have_only_the_SysName_and_its_translations()
     {
         await Given(Facet("Processes"));
         Open<Home>();
@@ -203,7 +203,7 @@ public class MainScreenTests : UiTest
     }
 
     [Fact]
-    public async Task System_facet_has_no_actions_and_its_texts_can_be_seen()
+    public async Task System_facet_has_no_actions_and_can_be_translated()
     {
         await Given(Facet("Processes") with { System = true }, Facet("Mine"));
         Open<Home>();
@@ -213,8 +213,8 @@ public class MainScreenTests : UiTest
         Assert.Empty(Actions("Processes").Children);
         Assert.NotEmpty(Actions("Mine").Children);
 
-        ClickTranslations("Name", "Processes");
-        Assert.True(Field("Name").HasAttribute("readonly"));
+        ClickTranslations("SysName", "Processes");
+        Assert.False(Translation("SysName", "English")!.HasAttribute("readonly"));
 
         AngleSharp.Dom.IElement Actions(string facet) =>
             Screen.FindAll("tr").Single(r => r.TextContent.Contains(facet)).QuerySelector("td.actions")!;
@@ -228,8 +228,8 @@ public class MainScreenTests : UiTest
         Open<Home>();
         Assert.Contains("(1/2)", Page);
 
-        ClickTranslations("Name", "Processes");
-        Translation("Name", "Spanish")!.Change("Procesos");
+        ClickTranslations("SysName", "Processes");
+        Translation("SysName", "Spanish")!.Change("Procesos");
         ClickInDialog("Save");
 
         DialogCloses();

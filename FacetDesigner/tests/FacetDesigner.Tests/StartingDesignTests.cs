@@ -51,11 +51,19 @@ public sealed class StartingDesignTests : IDisposable
     }
 
     [Fact]
-    public void English_is_added_when_the_file_lacks_it()
+    public void English_is_not_added_when_the_file_lacks_it()
     {
         Write("InitialDesign.json", """{ "Cultures": [3082], "Facets": [] }""");
 
-        Assert.Equal(["en", "es"], Start().Languages);
+        Assert.Equal(["es"], Start().Languages);
+    }
+
+    [Fact]
+    public void A_design_without_languages_can_be_read()
+    {
+        Write("InitialDesign.json", """{ "Cultures": [], "Facets": [] }""");
+
+        Assert.Empty(Start().Languages);
     }
 
     [Theory]

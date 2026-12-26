@@ -5,9 +5,9 @@
     case SourceKind.Facet:
         <MudSelect T="Guid?" Label="Source *" Value="Value?.FacetId"
                    ValueChanged="id => ValueChanged.InvokeAsync(new AttributeSource(id, null))">
-            @foreach (var facet in Store.Current.Facets.OrderBy(f => f.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase))
+            @foreach (var facet in Store.Current.Facets.OrderBy(f => f.SysName, StringComparer.CurrentCultureIgnoreCase))
             {
-                <MudSelectItem T="Guid?" Value="facet.Id">@facet.Name.InEnglish()</MudSelectItem>
+                <MudSelectItem T="Guid?" Value="facet.Id">@facet.SysName</MudSelectItem>
             }
         </MudSelect>
         break;

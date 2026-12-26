@@ -3,7 +3,11 @@ using FacetDesigner.Domain;
 namespace FacetDesigner.Features.Facets;
 
 /// <param name="Revision">The revision being edited, or null to create the Facet.</param>
-public sealed record SaveFacet(Guid Id, int? Revision, Texts Name);
+/// <param name="SysName">Required to create. Null keeps an existing Facet's.</param>
+public sealed record SaveFacet(Guid Id, int? Revision, Texts Name, string? SysName = null);
+
+/// <summary>Changes only the translations, which a System Facet allows too.</summary>
+public sealed record TranslateFacet(Guid Id, int Revision, Texts Name);
 
 public enum FacetSwitch
 {
@@ -25,19 +29,38 @@ public static class FacetHandlers
         if ((current is not null || request.Revision is not null) && Rules.CheckChange(current, request.Revision) is { } conflict)
             return new(null, conflict);
 
-        var (name, error) = Rules.RequiredTexts(request.Name, design, "name", Rules.MaxNameLength);
+        var (name, error) = Rules.Translations(request.Name, design, "name", Rules.MaxNameLength);
         if (error is not null) return new(null, error);
-        if (design.Facets.Exists(f => f.Id != request.Id && Rules.SameName(f.Name.InEnglish(), name!.InEnglish())))
-            return new(null, "A Facet with this name already exists.");
+
+        var sysName = current?.SysName;
+        if (current is null || request.SysName is not null)
+        {
+            (sysName, error) = Rules.Name(request.SysName);
+            if (error is not null) return new(null, error);
+            if (design.Facets.Exists(f => f.Id != request.Id && Rules.SameName(f.SysName, sysName!)))
+                return new(null, "A Facet with this SysName already exists.");
+        }
 
         var facet = current is null
-            ? new Facet(request.Id, 1, name!, false, false, false, [], [], [], [])
-            : current with { Name = name!, Revision = current.Revision + 1 };
+            ? new Facet(request.Id, 1, sysName!, name!, false, false, false, [], [], [], [])
+            : current with { SysName = sysName!, Name = name!, Revision = current.Revision + 1 };
 
         return new(design with
         {
             Facets = current is null ? design.Facets.Add(facet) : design.Facets.Replace(current, facet),
         }, null);
+    }
+
+    public static Result<Design> Apply(Design design, TranslateFacet request)
+    {
+        var current = design.Facets.Find(f => f.Id == request.Id);
+        if (Rules.CheckTranslation(current, request.Revision) is { } conflict) return new(null, conflict);
+
+        var (name, error) = Rules.Translations(request.Name, design, "name", Rules.MaxNameLength);
+        if (error is not null) return new(null, error);
+
+        var facet = current! with { Name = name!, Revision = current.Revision + 1 };
+        return new(design with { Facets = design.Facets.Replace(current, facet) }, null);
     }
 
     public static Result<Design> Apply(Design design, SwitchFacet request)
@@ -62,7 +85,7 @@ public static class FacetHandlers
 
         var users = Rules.AttributeNames(design, (f, a) => f.Id != request.Id && a.Source?.FacetId == request.Id);
         if (users.Length > 0)
-            return new(null, $"{current!.Name.InEnglish()} can't be deleted, because it is used by {users}.");
+            return new(null, $"{current!.SysName} can't be deleted, because it is used by {users}.");
 
         return new(design with { Facets = design.Facets.Remove(current!) }, null);
     }

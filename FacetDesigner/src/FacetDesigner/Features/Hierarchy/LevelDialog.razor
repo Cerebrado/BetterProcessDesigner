@@ -10,7 +10,8 @@
             }
         </MudSelect>
     }
-    <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" />
+    <MudTextField T="string" Label="SysName *" @bind-Value="_sysName" MaxLength="Rules.MaxNameLength" AutoFocus="Level is null" />
+    <TranslationsFieldset Title="SysName translations" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="Level is not null" />
     <TranslationsFieldset Title="Description" Languages="Store.Current.Languages" @bind-Value="_description" Multiline="true" />
     <IconColorField @bind-Icon="_icon" @bind-Color="_color" />
 </EditDialog>
@@ -20,6 +21,7 @@
     private int _originalPosition;
     private int _position;
     private int _count;
+    private string? _sysName;
     private Texts _name = Texts.Empty;
     private Texts _description = Texts.Empty;
     private string? _icon;
@@ -36,6 +38,7 @@
         var levels = Store.Current.Facets.Find(f => f.Id == FacetId)?.Levels ?? [];
         _count = levels.Count;
         _originalPosition = _position = levels.FindIndex(l => l.Id == Level.Id) + 1;
+        _sysName = Level.SysName;
         (_name, _description, _icon, _color) = (Level.Name, Level.Description, Level.Icon, Level.Color);
     }
 
@@ -43,7 +46,7 @@
     {
         // Only a position the user picked is sent, so editing a name never undoes someone else's move.
         int? position = _position == _originalPosition ? null : _position;
-        var request = new SaveLevel(FacetId, Level?.Id ?? _newId, Level?.Revision, position, _name, _description, _icon, _color);
+        var request = new SaveLevel(FacetId, Level?.Id ?? _newId, Level?.Revision, position, _name, _description, _icon, _color, _sysName ?? "");
         return Store.ApplyAsync(design => LevelHandlers.Apply(design, request));
     }
 }

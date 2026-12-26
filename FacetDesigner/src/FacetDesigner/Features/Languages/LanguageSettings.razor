@@ -12,14 +12,7 @@
             <tr @key="code">
                 <td>@name</td>
                 <td class="actions">
-                    @if (code == LanguageCatalog.English)
-                    {
-                        <MudText Typo="Typo.body2">Always included</MudText>
-                    }
-                    else
-                    {
-                        <MudButton Size="Size.Small" aria-label="@($"Remove {name}")" OnClick="() => RemoveAsync(code)">Remove</MudButton>
-                    }
+                    <MudButton Size="Size.Small" aria-label="@($"Remove {name}")" OnClick="() => RemoveAsync(code)">Remove</MudButton>
                 </td>
             </tr>
         }

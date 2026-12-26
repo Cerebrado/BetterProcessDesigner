@@ -29,24 +29,29 @@ The Facet Designer lets a person define **Facets** (entities) with their attribu
 
 ```text
 +-------------------------------------------------------------------------------------+
+| Facet Designer  Facets  Settings    (Draft) [Save] design-….json  unsaved           |
++-------------------------------------------------------------------------------------+
 | Facets  [New]                          | [ Attributes ] [ Hierarchy ] [ Shapes ]    |
-| Name             Hier. Diag. Vers.     | Groups [New]  | Attributes [New]           |
-| Applications      off   off  off       | >General      | Name    DataType ... [E][D]|
+| SysName          Hier. Diag. Vers.     | Groups [New]  | Attributes [New]           |
+| Applications      off   off  off       | >General      | SysName DataType ... [E][D]|
 | Organizations     on    off  off [E][D]|  History      | Purpose Text         [E][D]|
 | >Processes (1/3)  on    on   on        |               | Systems Facets             |
 | Inputs/Outputs    off   off  off [E][D]|               |                            |
 |                                        |                                            |
-| [Save]                                 |                                            |
+|                                        |                                            |
 +-------------------------------------------------------------------------------------+
 ```
 
-- Clicking a Facet's name selects it, highlights the row, and shows its tabs.
+- In every grid, clicking anywhere in a row, or using any control in it, selects and highlights the row. A selected Facet shows its tabs.
+- Clicking a SysName also opens its translations (007).
 - **Attributes** is always shown. **Hierarchy** is shown only when the Facet's Hierarchy is on, and **Shapes** only when its Diagram is on. Versionable has no tab.
 - **New** and **Edit** open a popup. **Delete** asks for confirmation.
-- Every grid has the same two actions, Edit and Delete. System items have none, and the screens never show the System flag.
+- Every grid has the same two actions, Edit and Delete. System items have none but can be translated, and the screens never show the System flag.
 - Hierarchy, Diagram and Versionable are switches in the Facets grid, green when on.
 - The top bar has a menu: **Facets** (this screen), **Settings** (007, the languages).
-- Translated text in a grid is followed by a link such as (1/3). See 007.
+- Translated text in a grid is followed by a gray count such as (1/3). See 007.
+- The top bar also has the Draft switch, **Save**, and the name of the design file (004).
+- On a wide screen the Facets panel is 500 pixels wide, and the groups list takes a quarter of the Attributes tab.
 
 ## Terms
 
@@ -54,7 +59,8 @@ The Facet Designer lets a person define **Facets** (entities) with their attribu
 |---|---|
 | Facet | A user-defined entity, such as Processes or Applications |
 | Attribute | A field of a Facet. It holds a value or refers to other Facets |
-| System item | A Facet or attribute that comes with the Designer and can't be changed. See 001 and 003 |
+| System item | A Facet, group or attribute that comes with the Designer. It can only be translated. See 001 to 003 |
+| SysName | The untranslated name of an item, which the program shows and uses |
 | Working copy | The design a user is editing, held in memory until Save |
 | Design version | An unchangeable copy of a working copy, named by the moment it was created with Save |
 | Design file | The JSON file for a design version |
@@ -99,7 +105,7 @@ All **[Proposed]**:
 - **Working copy:** confirming a popup or a deletion changes the user's copy in memory. Only Save writes a file (004).
 - **Safe writing:** a file is written under a temporary name and then renamed, so nobody reads half a file.
 - **Errors** are shown in the popup, which stays open, and nothing is saved.
-- **Names** are trimmed, 1 to 100 characters, and compared without regard to case. Translated names are compared in English.
+- **Names** are trimmed, 1 to 100 characters, and compared without regard to case. That goes for SysNames; translations are optional and need not be unique.
 - **Icon/Color:** the icon is picked from MudBlazor's Material icons and stored by name. The color is stored as `#RRGGBB`. Both are optional.
 
 ## Out of scope for the first release

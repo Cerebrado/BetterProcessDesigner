@@ -30,7 +30,7 @@ public class GroupHandlerTests
     {
         var id = Guid.CreateVersion7();
 
-        var result = GroupHandlers.Apply(_design, new AddGroup(_facet.Id, id, En(" Costs ")));
+        var result = GroupHandlers.Apply(_design, new AddGroup(_facet.Id, id, En(" Costs "), " Costs "));
 
         var added = Changed(result).Groups[2];
         Assert.Equal((id, 1, "Costs"), (added.Id, added.Revision, added.Name["en"]));
@@ -38,10 +38,10 @@ public class GroupHandlerTests
     }
 
     [Theory]
-    [InlineData("general", "This Facet already has a group with this name.")]
-    [InlineData(" ", "Enter the name in English.")]
+    [InlineData("general", "This Facet already has a group with this SysName.")]
+    [InlineData(" ", "Enter a SysName.")]
     public void Name_is_required_and_unique_within_the_facet(string name, string error) =>
-        Assert.Equal(error, GroupHandlers.Apply(_design, new AddGroup(_facet.Id, Guid.CreateVersion7(), En(name))).Error);
+        Assert.Equal(error, GroupHandlers.Apply(_design, new AddGroup(_facet.Id, Guid.CreateVersion7(), En(name), name)).Error);
 
     [Fact]
     public void Rename_leaves_the_other_facet_alone()
@@ -83,6 +83,6 @@ public class GroupHandlerTests
         Assert.StartsWith("This no longer exists.",
             GroupHandlers.Apply(_design, new DeleteGroup(_other.Id, _unused.Id, 1)).Error);
         Assert.StartsWith("This no longer exists.",
-            GroupHandlers.Apply(_design, new AddGroup(Guid.CreateVersion7(), Guid.CreateVersion7(), En("X"))).Error);
+            GroupHandlers.Apply(_design, new AddGroup(Guid.CreateVersion7(), Guid.CreateVersion7(), En("X"), "X")).Error);
     }
 }

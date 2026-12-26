@@ -12,7 +12,10 @@ public interface IItem
     /// <summary>Goes up by one with each change, so a popup can tell that someone else changed the item.</summary>
     int Revision { get; }
 
-    /// <summary>True for an item that comes with the Designer. Users can't change it.</summary>
+    /// <summary>The name the program uses. It is set when the item is created and never changes.</summary>
+    string SysName { get; }
+
+    /// <summary>True for an item that comes with the Designer. Users can only translate it.</summary>
     bool System => false;
 }
 
@@ -26,11 +29,12 @@ public sealed record Design(
 }
 
 /// <summary>Groups some of one Facet's attributes.</summary>
-public sealed record AttributeGroup(Guid Id, int Revision, Texts Name) : IItem;
+public sealed record AttributeGroup(Guid Id, int Revision, string SysName, Texts Name, bool System = false) : IItem;
 
 public sealed record Facet(
     Guid Id,
     int Revision,
+    string SysName,
     Texts Name,
     bool HasHierarchy,
     bool HasDiagram,
@@ -45,6 +49,7 @@ public sealed record FacetAttribute(
     Guid Id,
     int Revision,
     Guid GroupId,
+    string SysName,
     Texts Name,
     Texts Description,
     DataType DataType,
@@ -61,7 +66,7 @@ public sealed record SourceValue(string Value, ImmutableList<SourceValue> Childr
 
 /// <summary>The level number is the position in <see cref="Facet.Levels"/>, starting at 1.</summary>
 public sealed record HierarchyLevel(
-    Guid Id, int Revision, Texts Name, Texts Description, string? Icon, string? Color) : IItem;
+    Guid Id, int Revision, string SysName, Texts Name, Texts Description, string? Icon, string? Color) : IItem;
 
 public sealed record Shape(
-    Guid Id, int Revision, Texts Name, ShapeType Type, ShapeSubType? SubType, string? Icon, string? Color) : IItem;
+    Guid Id, int Revision, string SysName, Texts Name, ShapeType Type, ShapeSubType? SubType, string? Icon, string? Color) : IItem;

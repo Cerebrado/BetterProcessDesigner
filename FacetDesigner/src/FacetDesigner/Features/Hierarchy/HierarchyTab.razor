@@ -9,11 +9,11 @@
 }
 else
 {
-    <MudSimpleTable Dense="true" Elevation="0">
+    <MudSimpleTable Dense="true" Hover="true" Elevation="0">
         <thead>
             <tr>
                 <th>Level</th>
-                <th>Name</th>
+                <th>SysName</th>
                 <th>Description</th>
                 <th>Icon/Color</th>
                 <th class="actions">Actions</th>
@@ -22,10 +22,12 @@ else
         <tbody>
             @foreach (var (index, level) in Levels.Index())
             {
-                <tr @key="level.Id">
+                var selected = level.Id == _selectedId;
+                <tr @key="level.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")"
+                    @onclick="() => _selectedId = level.Id">
                     <td class="item-level">@(index + 1)</td>
                     <td class="item-name">
-                        <TranslatedText Label="Name" Value="level.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                        <TranslatedText Label="SysName" Text="@level.SysName" Value="level.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
                             OnSave="texts => SaveTextsAsync(level, texts, level.Description)" />
                     </td>
                     <td>
@@ -34,7 +36,7 @@ else
                     </td>
                     <td class="item-icon"><ItemIcon Icon="@level.Icon" Color="@level.Color" /></td>
                     <td class="actions">
-                        <RowActions Name="@level.Name.InEnglish()" OnEdit="() => EditAsync(level)" OnDelete="() => DeleteAsync(level)" />
+                        <RowActions Name="@level.SysName" OnEdit="() => EditAsync(level)" OnDelete="() => DeleteAsync(level)" />
                     </td>
                 </tr>
             }
@@ -45,14 +47,19 @@ else
 @code {
     [Parameter, EditorRequired] public Guid FacetId { get; set; }
 
+    private Guid? _selectedId;
+
     private IReadOnlyList<HierarchyLevel> Levels => Store.Current.Facets.Find(f => f.Id == FacetId)?.Levels ?? [];
 
-    private Task EditAsync(HierarchyLevel? level) =>
-        Dialogs.EditAsync(level is null ? "New level" : "Edit level", new DialogParameters<LevelDialog>
+    private Task EditAsync(HierarchyLevel? level)
+    {
+        _selectedId = level?.Id ?? _selectedId;
+        return Dialogs.EditAsync(level is null ? "New level" : "Edit level", new DialogParameters<LevelDialog>
         {
             { x => x.FacetId, FacetId },
             { x => x.Level, level },
         });
+    }
 
     private Task<string?> SaveTextsAsync(HierarchyLevel level, Texts name, Texts description)
     {
@@ -62,7 +69,8 @@ else
 
     private async Task DeleteAsync(HierarchyLevel level)
     {
-        if (!await Dialogs.ConfirmDeleteAsync(level.Name.InEnglish())) return;
+        _selectedId = level.Id;
+        if (!await Dialogs.ConfirmDeleteAsync(level.SysName)) return;
         var request = new DeleteLevel(FacetId, level.Id, level.Revision);
         await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => LevelHandlers.Apply(design, request)));
     }

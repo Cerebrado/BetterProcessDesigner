@@ -3,20 +3,18 @@
 @using FacetDesigner.Features.Facets
 @using FacetDesigner.Features.Hierarchy
 @using FacetDesigner.Features.Shapes
-@using FacetDesigner.Features.Versions
 @using FacetDesigner.Features.Attributes
 @inherits DesignView
 
 <PageTitle>Facet Designer</PageTitle>
 
 <MudGrid>
-    <MudItem xs="12" lg="5">
+    <MudItem xs="12" Class="facets-panel">
         <MudPaper Class="pa-4">
             <FacetGrid Facets="_facets" SelectedId="_selected?.Id" SelectedIdChanged="Select" />
-            <SaveBar />
         </MudPaper>
     </MudItem>
-    <MudItem xs="12" lg="7">
+    <MudItem xs="12" Class="design-panel">
         <MudPaper Class="pa-4">
             @if (_selected is null)
             {
@@ -57,7 +55,7 @@
 
     private void Load(Guid? selectedId)
     {
-        _facets = [.. Store.Current.Facets.OrderBy(f => f.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase)];
+        _facets = [.. Store.Current.Facets.OrderBy(f => f.SysName, StringComparer.CurrentCultureIgnoreCase)];
         _selected = _facets.FirstOrDefault(f => f.Id == selectedId) ?? _facets.FirstOrDefault();
     }
 }

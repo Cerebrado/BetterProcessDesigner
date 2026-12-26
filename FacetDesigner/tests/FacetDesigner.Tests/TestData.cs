@@ -17,18 +17,18 @@ public static class TestData
     public static Texts En(string text) => Texts.Empty.Add("en", text);
 
     public static Facet Facet(string name) =>
-        new(Guid.CreateVersion7(), 1, En(name), false, false, false, [], [], [], []);
+        new(Guid.CreateVersion7(), 1, name, En(name), false, false, false, [], [], [], []);
 
     public static Result<Design> Ok(Design design) => new(design, null);
 
-    public static AttributeGroup Group(string name) => new(Guid.CreateVersion7(), 1, En(name));
+    public static AttributeGroup Group(string name) => new(Guid.CreateVersion7(), 1, name, En(name));
 }
 
 public static class DesignExtensions
 {
     /// <summary>An attribute that refers to another Facet.</summary>
     public static FacetAttribute Uses(this Facet target, string name) =>
-        new(Guid.CreateVersion7(), 1, Guid.Empty, TestData.En(name), TestData.En(name), DataType.MultiSelectionEntity,
+        new(Guid.CreateVersion7(), 1, Guid.Empty, name, TestData.En(name), TestData.En(name), DataType.MultiSelectionEntity,
             new AttributeSource(target.Id, null), false, false, false);
 
     /// <summary>The Facet with these attributes, all in one group called General.</summary>

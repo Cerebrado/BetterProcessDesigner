@@ -18,7 +18,6 @@ public static class LanguageHandlers
 
     public static Result<Design> Apply(Design design, RemoveLanguage request)
     {
-        if (request.Code == LanguageCatalog.English) return new(null, "English can't be removed.");
 
         return new(design with
         {

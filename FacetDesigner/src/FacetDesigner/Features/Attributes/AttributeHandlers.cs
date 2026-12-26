@@ -4,7 +4,7 @@ using FacetDesigner.Domain;
 namespace FacetDesigner.Features.Attributes;
 
 /// <param name="Revision">The revision being edited, or null to create the attribute.</param>
-/// <param name="GroupName">An existing group or a new one. Required.</param>
+/// <param name="GroupName">The SysName of an existing group or of a new one. Required.</param>
 /// <param name="GroupId">The existing group the user saw under that name, or null when the name is new.</param>
 public sealed record SaveAttribute(
     Guid FacetId,
@@ -18,7 +18,11 @@ public sealed record SaveAttribute(
     bool MultiCulture,
     bool Readonly,
     bool Searchable,
-    Guid? GroupId = null);
+    Guid? GroupId = null,
+    string? SysName = null);
+
+/// <summary>Changes only the translations, which a System attribute allows too.</summary>
+public sealed record TranslateAttribute(Guid FacetId, Guid Id, int Revision, Texts Name, Texts Description);
 
 public sealed record DeleteAttribute(Guid FacetId, Guid Id, int Revision);
 
@@ -31,13 +35,19 @@ public static class AttributeHandlers
         if ((current is not null || request.Revision is not null) && Rules.CheckChange(current, request.Revision) is { } conflict)
             return new(null, conflict);
 
-        var (name, nameError) = Rules.RequiredTexts(request.Name, design, "name", Rules.MaxNameLength);
+        var (name, nameError) = Rules.Translations(request.Name, design, "name", Rules.MaxNameLength);
         if (nameError is not null) return new(null, nameError);
-        var (description, descriptionError) = Rules.RequiredTexts(request.Description, design, "description", Rules.MaxDescriptionLength);
+        var (description, descriptionError) = Rules.Translations(request.Description, design, "description", Rules.MaxDescriptionLength);
         if (descriptionError is not null) return new(null, descriptionError);
 
-        if (facet.Attributes.Exists(a => a.Id != request.Id && Rules.SameName(a.Name.InEnglish(), name!.InEnglish())))
-            return new(null, "This Facet already has an attribute with this name.");
+        var sysName = current?.SysName;
+        if (current is null || request.SysName is not null)
+        {
+            (sysName, var sysNameError) = Rules.Name(request.SysName);
+            if (sysNameError is not null) return new(null, sysNameError);
+            if (facet.Attributes.Exists(a => a.Id != request.Id && Rules.SameName(a.SysName, sysName!)))
+                return new(null, "This Facet already has an attribute with this SysName.");
+        }
 
         var (source, sourceError) = Source(design, request);
         if (sourceError is not null) return new(null, sourceError);
@@ -49,12 +59,12 @@ public static class AttributeHandlers
         var groups = facet.Groups;
         var group = request.GroupId is { } id
             ? groups.Find(g => g.Id == id)
-            : groups.Find(g => Rules.SameName(g.Name.InEnglish(), groupName!));
+            : groups.Find(g => Rules.SameName(g.SysName, groupName!));
         if (group is null && request.GroupId is not null)
             return new(null, $"Someone else deleted the group {groupName}. Choose another group.");
         if (group is null)
         {
-            group = new AttributeGroup(Guid.CreateVersion7(), 1, Texts.Empty.Add(LanguageCatalog.English, groupName!));
+            group = new AttributeGroup(Guid.CreateVersion7(), 1, groupName!, Texts.Empty);
             groups = groups.Add(group);
         }
 
@@ -62,6 +72,7 @@ public static class AttributeHandlers
             request.Id,
             (current?.Revision ?? 0) + 1,
             group.Id,
+            sysName!,
             name!,
             description!,
             request.DataType,
@@ -79,6 +90,24 @@ public static class AttributeHandlers
                     ? facet.Attributes.Add(attribute)
                     : facet.Attributes.Replace(current, attribute),
             }),
+        }, null);
+    }
+
+    public static Result<Design> Apply(Design design, TranslateAttribute request)
+    {
+        var facet = design.Facets.Find(f => f.Id == request.FacetId);
+        var current = facet?.Attributes.Find(a => a.Id == request.Id);
+        if (Rules.CheckTranslation(current, request.Revision) is { } conflict) return new(null, conflict);
+
+        var (name, nameError) = Rules.Translations(request.Name, design, "name", Rules.MaxNameLength);
+        if (nameError is not null) return new(null, nameError);
+        var (description, descriptionError) = Rules.Translations(request.Description, design, "description", Rules.MaxDescriptionLength);
+        if (descriptionError is not null) return new(null, descriptionError);
+
+        var attribute = current! with { Name = name!, Description = description!, Revision = current.Revision + 1 };
+        return new(design with
+        {
+            Facets = design.Facets.Replace(facet!, facet! with { Attributes = facet.Attributes.Replace(current, attribute) }),
         }, null);
     }
 

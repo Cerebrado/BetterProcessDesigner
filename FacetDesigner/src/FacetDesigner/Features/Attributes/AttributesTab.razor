@@ -4,19 +4,19 @@
 
 @{
     var facet = Facet;
-    List<AttributeGroup> groups = [.. (facet?.Groups ?? []).OrderBy(g => g.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase)];
+    List<AttributeGroup> groups = [.. (facet?.Groups ?? []).OrderBy(g => g.SysName, StringComparer.CurrentCultureIgnoreCase)];
     var group = groups.Find(g => g.Id == _groupId) ?? groups.FirstOrDefault();
     // Stays on this group when another one is added above it.
     _groupId = group?.Id;
     List<FacetAttribute> rows =
     [
         .. (facet?.Attributes ?? []).Where(a => a.GroupId == group?.Id)
-            .OrderBy(a => a.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase),
+            .OrderBy(a => a.SysName, StringComparer.CurrentCultureIgnoreCase),
     ];
 }
 
 <MudGrid>
-    <MudItem xs="12" md="4">
+    <MudItem xs="12" md="3">
         <TabHeader Text="Groups" NewLabel="New group" OnNew="() => EditGroupAsync(null)" />
 
         @if (groups.Count == 0)
@@ -30,16 +30,18 @@
                     @foreach (var item in groups)
                     {
                         var selected = item.Id == group?.Id;
-                        var name = item.Name.InEnglish();
-                        <tr @key="item.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")">
+                        var name = item.SysName;
+                        <tr @key="item.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")"
+                            @onclick="() => _groupId = item.Id">
                             <td class="group-name">
-                                <TranslatedText Label="Name" Value="item.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
-                                                OnSave="texts => RenameGroupAsync(item, texts)">
-                                    <button type="button" class="link-button" @onclick="() => _groupId = item.Id">@name</button>
-                                </TranslatedText>
+                                <TranslatedText Label="SysName" Text="@name" Value="item.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                                                OnSave="texts => TranslateGroupAsync(item, texts)" />
                             </td>
                             <td class="actions">
-                                <RowActions Name="@($"group {name}")" OnEdit="() => EditGroupAsync(item)" OnDelete="() => DeleteGroupAsync(item)" />
+                                @if (!item.System)
+                                {
+                                    <RowActions Name="@($"group {name}")" OnEdit="() => EditGroupAsync(item)" OnDelete="() => DeleteGroupAsync(item)" />
+                                }
                             </td>
                         </tr>
                     }
@@ -47,7 +49,7 @@
             </MudSimpleTable>
         }
     </MudItem>
-    <MudItem xs="12" md="8">
+    <MudItem xs="12" md="9">
         <TabHeader Text="Attributes" NewLabel="New attribute" OnNew="() => EditAsync(null)" />
 
         @if (rows.Count == 0)
@@ -56,31 +58,33 @@
         }
         else
         {
-        <MudSimpleTable Dense="true" Elevation="0">
+        <MudSimpleTable Dense="true" Hover="true" Elevation="0">
             <thead>
                 <tr>
-                    <th>Name</th>
+                    <th>SysName</th>
                     <th>Description</th>
                     <th>DataType</th>
                     <th>Source</th>
-                    <th>MultiCulture</th>
-                    <th>Readonly</th>
-                    <th>Searchable</th>
+                    <th class="item-flag" title="MultiCulture" aria-label="MultiCulture"><MudIcon Icon="@FlagIcons.MultiCulture" Size="Size.Small" /></th>
+                    <th class="item-flag" title="Readonly" aria-label="Readonly"><MudIcon Icon="@FlagIcons.Readonly" Size="Size.Small" /></th>
+                    <th class="item-flag" title="Searchable" aria-label="Searchable"><MudIcon Icon="@FlagIcons.Searchable" Size="Size.Small" /></th>
                     <th class="actions">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var item in rows)
                 {
-                    var name = item.Name.InEnglish();
-                    <tr @key="item.Id">
+                    var name = item.SysName;
+                    var selected = item.Id == _attributeId;
+                    <tr @key="item.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")"
+                        @onclick="() => _attributeId = item.Id">
                         <td class="item-name">
-                            <TranslatedText Label="Name" Value="item.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
-                                ReadOnly="item.System" OnSave="texts => SaveTextsAsync(item, texts, item.Description)" />
+                            <TranslatedText Label="SysName" Text="@name" Value="item.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                                OnSave="texts => SaveTextsAsync(item, texts, item.Description)" />
                         </td>
                         <td>
                             <TranslatedText Label="Description" Value="item.Description" Languages="Store.Current.Languages" Multiline="true"
-                                ReadOnly="item.System" OnSave="texts => SaveTextsAsync(item, item.Name, texts)" />
+                                OnSave="texts => SaveTextsAsync(item, item.Name, texts)" />
                         </td>
                         <td>@DataTypes.Label(item.DataType)</td>
                         <td>@Source(item)</td>
@@ -107,13 +111,14 @@
     [Parameter, EditorRequired] public Guid FacetId { get; set; }
 
     private Guid? _groupId;
+    private Guid? _attributeId;
 
     private Facet? Facet => Store.Current.Facets.Find(f => f.Id == FacetId);
 
     private string? Source(FacetAttribute attribute)
     {
         if (attribute.Source is not { } source) return null;
-        if (source.FacetId is { } id) return Store.Current.Facets.Find(f => f.Id == id)?.Name.InEnglish();
+        if (source.FacetId is { } id) return Store.Current.Facets.Find(f => f.Id == id)?.SysName;
         var values = string.Join(", ", source.Values!.Select(v => v.Value));
         return values.Length > MaxSourceLength ? $"{values[..MaxSourceLength]}…" : values;
     }
@@ -121,6 +126,7 @@
     private async Task EditAsync(FacetAttribute? attribute)
     {
         var id = attribute?.Id ?? Guid.CreateVersion7();
+        if (attribute is not null) _attributeId = id;
         var saved = await Dialogs.EditAsync(attribute is null ? "New attribute" : "Edit attribute", new DialogParameters<AttributeDialog>
         {
             { x => x.FacetId, FacetId },
@@ -135,6 +141,7 @@
     private async Task EditGroupAsync(AttributeGroup? group)
     {
         var id = group?.Id ?? Guid.CreateVersion7();
+        if (group is not null) _groupId = id;
         var saved = await Dialogs.EditAsync(group is null ? "New group" : "Edit group", new DialogParameters<GroupDialog>
         {
             { x => x.FacetId, FacetId },
@@ -144,16 +151,17 @@
         if (saved) _groupId = id;
     }
 
-    private Task<string?> RenameGroupAsync(AttributeGroup group, Texts name)
+    private Task<string?> TranslateGroupAsync(AttributeGroup group, Texts name)
     {
-        var request = new RenameGroup(FacetId, group.Id, group.Revision, name);
+        var request = new TranslateGroup(FacetId, group.Id, group.Revision, name);
         return Store.ApplyAsync(design => GroupHandlers.Apply(design, request));
     }
 
     private async Task DeleteGroupAsync(AttributeGroup group)
     {
+        _groupId = group.Id;
         var count = Facet?.Attributes.Count(a => a.GroupId == group.Id) ?? 0;
-        var name = group.Name.InEnglish();
+        var name = group.SysName;
         var what = count switch
         {
             0 => name,
@@ -167,15 +175,14 @@
 
     private Task<string?> SaveTextsAsync(FacetAttribute a, Texts name, Texts description)
     {
-        var group = Facet?.Groups.Find(g => g.Id == a.GroupId)?.Name.InEnglish();
-        var request = new SaveAttribute(FacetId, a.Id, a.Revision, group, name, description,
-            a.DataType, a.Source, a.MultiCulture, a.Readonly, a.Searchable, a.GroupId);
+        var request = new TranslateAttribute(FacetId, a.Id, a.Revision, name, description);
         return Store.ApplyAsync(design => AttributeHandlers.Apply(design, request));
     }
 
     private async Task DeleteAsync(FacetAttribute attribute)
     {
-        if (!await Dialogs.ConfirmDeleteAsync(attribute.Name.InEnglish())) return;
+        _attributeId = attribute.Id;
+        if (!await Dialogs.ConfirmDeleteAsync(attribute.SysName)) return;
         var request = new DeleteAttribute(FacetId, attribute.Id, attribute.Revision);
         await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => AttributeHandlers.Apply(design, request)));
     }

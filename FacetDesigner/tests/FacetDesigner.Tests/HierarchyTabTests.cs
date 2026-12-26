@@ -11,7 +11,7 @@ public class HierarchyTabTests : UiTest
     private async Task OpenTab()
     {
         HierarchyLevel Level(string name, string? icon, string? color) =>
-            new(Guid.CreateVersion7(), 1, En(name), En("About " + name), icon, color);
+            new(Guid.CreateVersion7(), 1, name, En(name), En("About " + name), icon, color);
         var facet = Facet("Processes") with
         {
             HasHierarchy = true,
@@ -67,8 +67,8 @@ public class HierarchyTabTests : UiTest
         await Store.ApplyAsync(d => Ok(d with { Languages = ["en", "es"] }));
         Eventually(() => Assert.Contains("(1/2)", Page));
 
-        ClickTranslations("Name", "Zone");
-        Translation("Name", "Spanish")!.Change("Zona");
+        ClickTranslations("SysName", "Zone");
+        Translation("SysName", "Spanish")!.Change("Zona");
         ClickInDialog("Save");
 
         DialogCloses();

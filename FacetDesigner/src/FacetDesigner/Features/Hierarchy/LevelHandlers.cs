@@ -6,7 +6,8 @@ namespace FacetDesigner.Features.Hierarchy;
 /// <param name="Revision">The revision being edited, or null to create the level.</param>
 /// <param name="Level">The new position, starting at 1. Null keeps the position, or puts a new level last.</param>
 public sealed record SaveLevel(
-    Guid FacetId, Guid Id, int? Revision, int? Level, Texts Name, Texts Description, string? Icon, string? Color);
+    Guid FacetId, Guid Id, int? Revision, int? Level, Texts Name, Texts Description, string? Icon, string? Color,
+    string? SysName = null);
 
 public sealed record DeleteLevel(Guid FacetId, Guid Id, int Revision);
 
@@ -20,17 +21,23 @@ public static class LevelHandlers
         if (request.Revision is { } revision && Rules.CheckChange(current, revision) is { } conflict)
             return new(null, conflict);
 
-        var (name, nameError) = Rules.RequiredTexts(request.Name, design, "name", Rules.MaxNameLength);
+        var (name, nameError) = Rules.Translations(request.Name, design, "name", Rules.MaxNameLength);
         if (nameError is not null) return new(null, nameError);
-        var (description, descriptionError) = Rules.RequiredTexts(request.Description, design, "description", Rules.MaxDescriptionLength);
+        var (description, descriptionError) = Rules.Translations(request.Description, design, "description", Rules.MaxDescriptionLength);
         if (descriptionError is not null) return new(null, descriptionError);
 
-        if (facet.Levels.Exists(l => l.Id != request.Id && Rules.SameName(l.Name.InEnglish(), name!.InEnglish())))
-            return new(null, "This Facet already has a level with this name.");
+        var sysName = current?.SysName;
+        if (current is null || request.SysName is not null)
+        {
+            (sysName, var sysNameError) = Rules.Name(request.SysName);
+            if (sysNameError is not null) return new(null, sysNameError);
+            if (facet.Levels.Exists(l => l.Id != request.Id && Rules.SameName(l.SysName, sysName!)))
+                return new(null, "This Facet already has a level with this SysName.");
+        }
         if (IconCatalog.Check(request.Icon, request.Color) is { } iconError) return new(null, iconError);
 
         var level = new HierarchyLevel(
-            request.Id, (current?.Revision ?? 0) + 1, name!, description!, request.Icon, request.Color);
+            request.Id, (current?.Revision ?? 0) + 1, sysName!, name!, description!, request.Icon, request.Color);
         var others = current is null ? facet.Levels : facet.Levels.RemoveAt(index);
         var position = request.Level is { } wanted ? Math.Clamp(wanted - 1, 0, others.Count)
             : current is null ? others.Count

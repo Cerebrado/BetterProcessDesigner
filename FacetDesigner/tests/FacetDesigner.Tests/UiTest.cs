@@ -53,6 +53,10 @@ public abstract class UiTest : IAsyncLifetime
     /// <summary>Clicks a button on the page, by its text or aria-label.</summary>
     protected void Click(string name) => Button(Screen.Find("#page"), name).Click();
 
+    /// <summary>Selects the row of a name by clicking outside the name, which would open its translations.</summary>
+    protected void SelectRow(string name) => Screen.FindAll("#page tbody tr button")
+        .First(b => b.TextContent.Trim() == name).Closest("tr")!.QuerySelector("td.actions")!.Click();
+
     /// <summary>Clicks a button in the open popup.</summary>
     protected void ClickInDialog(string name) => Button(Dialog, name).Click();
 

@@ -1,5 +1,5 @@
 using Bunit;
-using FacetDesigner.Components.Pages;
+using FacetDesigner.Features.Versions;
 using static FacetDesigner.Tests.TestData;
 
 namespace FacetDesigner.Tests;
@@ -11,9 +11,9 @@ public class SaveBarTests : UiTest
     [Fact]
     public async Task Save_is_disabled_without_changes()
     {
-        Open<Home>();
+        Open<SaveBar>();
         Assert.True(SaveDisabled);
-        Assert.Contains("Not saved yet", Page);
+        Assert.Contains("No file yet", Page);
 
         await Given(Facet("Processes"));
 
@@ -25,15 +25,15 @@ public class SaveBarTests : UiTest
     {
         await Given(Facet("Processes"));
         await Versions.SaveAsync(Store.Current.Revision);
-        Open<Home>();
+        Open<SaveBar>();
         var version = Versions.Latest!;
-        Assert.Contains($"Version {version}", Page);
-        Assert.DoesNotContain("unsaved changes", Page);
+        Assert.Contains($"design-{version}.json", Page);
+        Assert.DoesNotContain("Unsaved changes", Page);
         Assert.True(SaveDisabled);
 
         await Given(Facet("Applications"));
 
-        Eventually(() => Assert.Contains($"Version {version}, unsaved changes", Page));
+        Eventually(() => Assert.Contains("Unsaved changes", Page));
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public class SaveBarTests : UiTest
         await Given(Facet("Processes"));
         await Versions.SaveAsync(Store.Current.Revision);
         await Given(Facet("Applications"));
-        Open<Home>();
+        Open<SaveBar>();
 
         Click("Save");
         Assert.Contains("Save the design as a new version?", Dialog.TextContent);
@@ -50,17 +50,17 @@ public class SaveBarTests : UiTest
         ClickInDialog("Save");
 
         Eventually(() => Assert.NotEqual(first, Versions.Latest));
-        Eventually(() => Assert.DoesNotContain("unsaved changes", Page));
+        Eventually(() => Assert.DoesNotContain("Unsaved changes", Page));
     }
 
     [Fact]
     public async Task Other_screens_see_a_new_version()
     {
         await Given(Facet("Processes"));
-        Open<Home>();
+        Open<SaveBar>();
 
         await Versions.SaveAsync(Store.Current.Revision);
 
-        Eventually(() => Assert.Contains($"Version {Versions.Latest}", Page));
+        Eventually(() => Assert.Contains($"design-{Versions.Latest}.json", Page));
     }
 }

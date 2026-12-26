@@ -4,6 +4,7 @@
   "Facets": [
     {
       "Id": "0193f1c2-0000-7000-8000-000000000021",
+      "SysName": "Processes",
       "System": false,
       "Name": { "1033": "Processes", "3082": "Procesos" },
       "Hierarchy": true,
@@ -12,6 +13,7 @@
       "Hierarchies": [
         {
           "Id": "0193f1c2-0000-7000-8000-000000000040",
+          "SysName": "Process area",
           "Level": 1,
           "Name": { "1033": "Process area" },
           "Description": { "1033": "The highest level" },
@@ -22,6 +24,7 @@
       "Shapes": [
         {
           "Id": "0193f1c2-0000-7000-8000-000000000050",
+          "SysName": "User task",
           "Name": { "1033": "User task" },
           "Type": "Task",
           "SubType": "User",
@@ -32,10 +35,13 @@
       "AttributeGroups": [
         {
           "Id": "0193f1c2-0000-7000-8000-000000000010",
+          "SysName": "General",
+          "System": false,
           "Name": { "1033": "General" },
           "Attributes": [
             {
               "Id": "0193f1c2-0000-7000-8000-000000000031",
+              "SysName": "Priority",
               "System": false,
               "Name": { "1033": "Priority", "3082": "Prioridad" },
               "Description": { "1033": "How important the process is" },

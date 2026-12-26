@@ -14,10 +14,10 @@ public class LevelHandlerTests
         _design = Design.Empty().With(_facet);
     }
 
-    private static HierarchyLevel Level(string name) => new(Guid.CreateVersion7(), 1, En(name), En("About " + name), null, null);
+    private static HierarchyLevel Level(string name) => new(Guid.CreateVersion7(), 1, name, En(name), En("About " + name), null, null);
 
     private SaveLevel New(string name) =>
-        new(_facet.Id, Guid.CreateVersion7(), null, null, En(name), En("About " + name), null, null);
+        new(_facet.Id, Guid.CreateVersion7(), null, null, En(name), En("About " + name), null, null, name);
 
     private SaveLevel Edit(int index, int? level) => new(_facet.Id, _facet.Levels[index].Id, 1, level,
         _facet.Levels[index].Name, _facet.Levels[index].Description, null, null);
@@ -67,17 +67,15 @@ public class LevelHandlerTests
     }
 
     [Fact]
-    public void Name_and_description_are_required()
+    public void SysName_is_required_and_the_icon_checked()
     {
-        Assert.Equal("Enter the name in English.", LevelHandlers.Apply(_design, New("D") with { Name = Texts.Empty }).Error);
-        Assert.Equal("Enter the description in English.",
-            LevelHandlers.Apply(_design, New("D") with { Description = Texts.Empty }).Error);
+        Assert.Equal("Enter a SysName.", LevelHandlers.Apply(_design, New("D") with { SysName = " " }).Error);
         Assert.Equal("Unknown icon.", LevelHandlers.Apply(_design, New("D") with { Icon = "Nope" }).Error);
     }
 
     [Fact]
     public void Duplicate_name_is_refused_ignoring_case() =>
-        Assert.Equal("This Facet already has a level with this name.", LevelHandlers.Apply(_design, New("a")).Error);
+        Assert.Equal("This Facet already has a level with this SysName.", LevelHandlers.Apply(_design, New("a")).Error);
 
     [Fact]
     public void Old_revision_and_deleted_items_are_refused()

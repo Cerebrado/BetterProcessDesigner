@@ -8,9 +8,10 @@
                 @(GroupExists(name) ? name : $"Create \"{name}\"")
             </ItemTemplate>
         </MudAutocomplete>
-        <NewNameIcon Name="@_typedGroup" Existing="Groups.Select(g => g.Name.InEnglish())" Text="This group is new. Saving creates it." />
+        <NewNameIcon Name="@_typedGroup" Existing="Groups.Select(g => g.SysName)" Text="This group is new. Saving creates it." />
     </MudStack>
-    <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" />
+    <MudTextField T="string" Label="SysName *" @bind-Value="_sysName" MaxLength="Rules.MaxNameLength" AutoFocus="Attribute is null" />
+    <TranslationsFieldset Title="SysName translations" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="Attribute is not null" />
     <TranslationsFieldset Title="Description" Languages="Store.Current.Languages" @bind-Value="_description" Multiline="true" />
     <MudSelect T="DataType" Label="DataType" Value="_type" ValueChanged="SetType" ToStringFunc="DataTypes.Label">
         @foreach (var type in Enum.GetValues<DataType>())
@@ -21,19 +22,29 @@
     <SourceEditor Kind="DataTypes.SourceOf(_type)" @bind-Value="_source" />
     @if (DataTypes.CanBeMultiCulture(_type))
     {
-        <MudSwitch @bind-Value="_multiCulture" Label="MultiCulture" Color="Color.Primary" />
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="flag-switch">
+            <MudIcon Icon="@FlagIcons.MultiCulture" Size="Size.Small" />
+            <MudSwitch @bind-Value="_multiCulture" Label="MultiCulture" Color="Color.Primary" />
+        </MudStack>
     }
-    <MudSwitch @bind-Value="_readonly" Label="Readonly" Color="Color.Primary" />
-    <MudSwitch @bind-Value="_searchable" Label="Searchable" Color="Color.Primary" />
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="flag-switch">
+        <MudIcon Icon="@FlagIcons.Readonly" Size="Size.Small" />
+        <MudSwitch @bind-Value="_readonly" Label="Readonly" Color="Color.Primary" />
+    </MudStack>
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="flag-switch">
+        <MudIcon Icon="@FlagIcons.Searchable" Size="Size.Small" />
+        <MudSwitch @bind-Value="_searchable" Label="Searchable" Color="Color.Primary" />
+    </MudStack>
 </EditDialog>
 
 @code {
     private string? _group;
     private string? _typedGroup;
 
-    // The groups this popup has shown, so one that is renamed meanwhile isn't created again under its old name.
+    // The groups this popup has shown, so one that is renamed or deleted meanwhile isn't silently created again.
     private readonly Dictionary<string, Guid> _shownGroups = new(StringComparer.OrdinalIgnoreCase);
 
+    private string? _sysName;
     private Texts _name = Texts.Empty;
     private Texts _description = Texts.Empty;
     private DataType _type;
@@ -59,8 +70,9 @@
     {
         RememberGroups();
         var groupId = Attribute?.GroupId ?? GroupId;
-        _group = _typedGroup = Groups.FirstOrDefault(g => g.Id == groupId)?.Name.InEnglish();
+        _group = _typedGroup = Groups.FirstOrDefault(g => g.Id == groupId)?.SysName;
         if (Attribute is null) return;
+        _sysName = Attribute.SysName;
         (_name, _description, _type, _source) = (Attribute.Name, Attribute.Description, Attribute.DataType, Attribute.Source);
         (_multiCulture, _readonly, _searchable) = (Attribute.MultiCulture, Attribute.Readonly, Attribute.Searchable);
     }
@@ -77,22 +89,22 @@
     {
         RememberGroups();
         var found = TextSearch.Find(
-            Groups.Select(g => g.Name.InEnglish()).Order(StringComparer.CurrentCultureIgnoreCase), text, name => name);
+            Groups.Select(g => g.SysName).Order(StringComparer.CurrentCultureIgnoreCase), text, name => name);
         return Task.FromResult(string.IsNullOrWhiteSpace(text) || GroupExists(text.Trim()) ? found : found.Prepend(text.Trim()));
     }
 
-    private bool GroupExists(string name) => Groups.Any(g => Rules.SameName(g.Name.InEnglish(), name));
+    private bool GroupExists(string name) => Groups.Any(g => Rules.SameName(g.SysName, name));
 
     private void RememberGroups()
     {
-        foreach (var group in Groups) _shownGroups.TryAdd(group.Name.InEnglish(), group.Id);
+        foreach (var group in Groups) _shownGroups.TryAdd(group.SysName, group.Id);
     }
 
     private Task<string?> SaveAsync()
     {
         Guid? groupId = _shownGroups.TryGetValue(_group?.Trim() ?? "", out var id) ? id : null;
         var request = new SaveAttribute(FacetId, Id, Attribute?.Revision, _group, _name, _description,
-            _type, _source, _multiCulture, _readonly, _searchable, groupId);
+            _type, _source, _multiCulture, _readonly, _searchable, groupId, _sysName ?? "");
         return Store.ApplyAsync(design => AttributeHandlers.Apply(design, request));
     }
 }

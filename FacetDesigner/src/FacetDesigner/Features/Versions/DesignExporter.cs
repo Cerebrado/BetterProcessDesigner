@@ -28,6 +28,7 @@ public static class DesignExporter
     private static JsonNode Facet(Facet facet) => new JsonObject
     {
         ["Id"] = facet.Id,
+        ["SysName"] = facet.SysName,
         ["System"] = facet.System,
         ["Name"] = Translated(facet.Name),
         ["Hierarchy"] = facet.HasHierarchy,
@@ -38,6 +39,8 @@ public static class DesignExporter
         ["AttributeGroups"] = Array(facet.Groups, group => new JsonObject
         {
             ["Id"] = group.Id,
+            ["SysName"] = group.SysName,
+            ["System"] = group.System,
             ["Name"] = Translated(group.Name),
             ["Attributes"] = Array([.. facet.Attributes.Where(a => a.GroupId == group.Id)], Attribute),
         }),
@@ -46,6 +49,7 @@ public static class DesignExporter
     private static JsonNode Attribute(FacetAttribute attribute) => new JsonObject
     {
         ["Id"] = attribute.Id,
+        ["SysName"] = attribute.SysName,
         ["System"] = attribute.System,
         ["Name"] = Translated(attribute.Name),
         ["Description"] = Translated(attribute.Description),
@@ -73,6 +77,7 @@ public static class DesignExporter
     private static JsonNode Level(HierarchyLevel level, int index) => new JsonObject
     {
         ["Id"] = level.Id,
+        ["SysName"] = level.SysName,
         ["Level"] = index + 1,
         ["Name"] = Translated(level.Name),
         ["Description"] = Translated(level.Description),
@@ -83,6 +88,7 @@ public static class DesignExporter
     private static JsonNode Shape(Shape shape) => new JsonObject
     {
         ["Id"] = shape.Id,
+        ["SysName"] = shape.SysName,
         ["Name"] = Translated(shape.Name),
         ["Type"] = shape.Type.ToString(),
         ["SubType"] = shape.SubType?.ToString(),

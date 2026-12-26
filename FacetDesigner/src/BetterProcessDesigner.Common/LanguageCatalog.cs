@@ -7,7 +7,7 @@ namespace BetterProcessDesigner.Common;
 
 public static class LanguageCatalog
 {
-    /// <summary>The language every translated text must have.</summary>
+    /// <summary>The language an empty design starts with.</summary>
     public const string English = "en";
 
     // What Windows gives a language that has no culture number of its own.
@@ -50,5 +50,7 @@ public static class LanguageCatalog
     /// <summary>The English name, such as "Spanish" for "es".</summary>
     public static string NameOf(string code) => CultureInfo.GetCultureInfo(code).EnglishName;
 
-    public static string InEnglish(this Texts texts) => texts.GetValueOrDefault(English) ?? "";
+    /// <summary>The text in the first of the languages that has one, or an empty text.</summary>
+    public static string FirstIn(this Texts texts, IEnumerable<string> languages) =>
+        languages.Select(l => texts.GetValueOrDefault(l)).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? "";
 }

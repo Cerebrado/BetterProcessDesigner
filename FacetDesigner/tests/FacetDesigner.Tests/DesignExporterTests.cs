@@ -37,8 +37,8 @@ public class DesignExporterTests
     {
         var facet = Facet("Processes") with
         {
-            Levels = [new HierarchyLevel(Guid.CreateVersion7(), 1, En("Area"), En("Top"), null, null)],
-            Shapes = [new Shape(Guid.CreateVersion7(), 1, En("Start"), ShapeType.Start, null, null, null)],
+            Levels = [new HierarchyLevel(Guid.CreateVersion7(), 1, "Area", En("Area"), En("Top"), null, null)],
+            Shapes = [new Shape(Guid.CreateVersion7(), 1, "Start", En("Start"), ShapeType.Start, null, null, null)],
         };
 
         var exported = Export(Design.Empty().With(facet))["Facets"]![0]!;
@@ -50,7 +50,7 @@ public class DesignExporterTests
     [Fact]
     public void Cascading_values_are_nested()
     {
-        var region = new FacetAttribute(Guid.CreateVersion7(), 1, Guid.Empty, En("Region"), En("Where"), DataType.CascadingValues,
+        var region = new FacetAttribute(Guid.CreateVersion7(), 1, Guid.Empty, "Region", En("Region"), En("Where"), DataType.CascadingValues,
             new AttributeSource(null, [new("Europe", [new("Spain", [])])]), false, false, false);
 
         var source = Export(Design.Empty().With(Facet("P").Holding(region)))

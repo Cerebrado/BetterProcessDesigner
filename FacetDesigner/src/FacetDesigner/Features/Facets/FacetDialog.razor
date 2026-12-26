@@ -1,11 +1,13 @@
 @inject DesignStore Store
 
 <EditDialog OnSave="SaveAsync">
-    <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" />
+    <MudTextField T="string" Label="SysName *" @bind-Value="_sysName" MaxLength="Rules.MaxNameLength" AutoFocus="Facet is null" />
+    <TranslationsFieldset Title="SysName translations" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="Facet is not null" />
 </EditDialog>
 
 @code {
     private Texts _name = Texts.Empty;
+    private string? _sysName;
 
     /// <summary>The ID for a new Facet, or the one being edited.</summary>
     [Parameter, EditorRequired] public Guid Id { get; set; }
@@ -15,12 +17,12 @@
 
     protected override void OnInitialized()
     {
-        if (Facet is not null) _name = Facet.Name;
+        if (Facet is not null) (_sysName, _name) = (Facet.SysName, Facet.Name);
     }
 
     private Task<string?> SaveAsync()
     {
-        var request = new SaveFacet(Id, Facet?.Revision, _name);
+        var request = new SaveFacet(Id, Facet?.Revision, _name, _sysName ?? "");
         return Store.ApplyAsync(design => FacetHandlers.Apply(design, request));
     }
 }

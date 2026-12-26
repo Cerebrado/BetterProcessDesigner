@@ -25,7 +25,7 @@ public sealed class SystemItemTests : IDisposable
     public void Dispose() => _folder.Dispose();
 
     private static SaveAttribute Edit(Facet facet, FacetAttribute a) =>
-        new(facet.Id, a.Id, a.Revision, "General", a.Name, a.Description, a.DataType, a.Source, a.MultiCulture, a.Readonly, a.Searchable);
+        new(facet.Id, a.Id, a.Revision, "General", a.Name, a.Description, a.DataType, a.Source, a.MultiCulture, a.Readonly, a.Searchable, SysName: a.SysName);
 
     [Fact]
     public void Design_without_files_is_empty()
@@ -56,7 +56,7 @@ public sealed class SystemItemTests : IDisposable
     [Fact]
     public void Own_attributes_of_a_system_facet_can_be_changed()
     {
-        var own = _systems with { Id = Guid.CreateVersion7(), Name = En("Owner") };
+        var own = _systems with { Id = Guid.CreateVersion7(), SysName = "Owner", Name = En("Owner") };
 
         var (added, error) = AttributeHandlers.Apply(_design, Edit(_processes, own) with { Revision = null });
         Assert.Null(error);

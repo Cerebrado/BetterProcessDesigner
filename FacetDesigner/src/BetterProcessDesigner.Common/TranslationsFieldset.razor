@@ -1,7 +1,13 @@
-@* A titled table to enter a text in each language. English is required. *@
+@* A titled table to enter a text in each language. *@
 
 <fieldset class="translations">
     <legend>@Title</legend>
+    @if (Languages.Count == 0)
+    {
+        <p>No languages. Add a language in Settings.</p>
+    }
+    else
+    {
     <table>
         <thead>
             <tr>
@@ -14,17 +20,18 @@
             {
                 var name = LanguageCatalog.NameOf(code);
                 <tr @key="code">
-                    <th scope="row">@name@(code == LanguageCatalog.English ? " *" : "")</th>
+                    <th scope="row">@name</th>
                     <td>
                         <MudTextField T="string" Value="@Value.GetValueOrDefault(code)" ValueChanged="text => SetAsync(code, text)"
                                       Variant="Variant.Outlined" Margin="Margin.Dense" Lines="@(Multiline ? 2 : 1)" MaxLength="MaxLength" Immediate="Immediate"
-                                      ReadOnly="ReadOnly" AutoFocus="@(AutoFocus && code == LanguageCatalog.English)"
+                                      ReadOnly="ReadOnly" AutoFocus="@(AutoFocus && code == Languages[0])"
                                       UserAttributes="@(new() { ["lang"] = code, ["aria-label"] = $"{Title} in {name}" })" />
                     </td>
                 </tr>
             }
         </tbody>
     </table>
+    }
 </fieldset>
 
 @code {

@@ -2,13 +2,15 @@
 
 <EditDialog OnSave="SaveAsync">
     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-        <TranslationsFieldset Title="Name" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="true" Immediate="true" />
-        <NewNameIcon Name="@_name.InEnglish()" Existing="Existing" />
+        <MudTextField T="string" Label="SysName *" @bind-Value="_sysName" MaxLength="Rules.MaxNameLength" AutoFocus="Group is null" Immediate="true" />
+        <NewNameIcon Name="@_sysName" Existing="Existing" />
     </MudStack>
+    <TranslationsFieldset Title="SysName translations" Languages="Store.Current.Languages" @bind-Value="_name" MaxLength="Rules.MaxNameLength" AutoFocus="Group is not null" />
 </EditDialog>
 
 @code {
     private Texts _name = Texts.Empty;
+    private string? _sysName;
 
     [Parameter, EditorRequired] public Guid FacetId { get; set; }
 
@@ -19,14 +21,14 @@
     [Parameter] public AttributeGroup? Group { get; set; }
 
     private IEnumerable<string> Existing =>
-        Store.Current.Facets.Find(f => f.Id == FacetId)?.Groups.Select(g => g.Name.InEnglish()) ?? [];
+        Store.Current.Facets.Find(f => f.Id == FacetId)?.Groups.Select(g => g.SysName) ?? [];
 
     protected override void OnInitialized()
     {
-        if (Group is not null) _name = Group.Name;
+        if (Group is not null) (_sysName, _name) = (Group.SysName, Group.Name);
     }
 
     private Task<string?> SaveAsync() => Store.ApplyAsync(design => Group is null
-        ? GroupHandlers.Apply(design, new AddGroup(FacetId, Id, _name))
-        : GroupHandlers.Apply(design, new RenameGroup(FacetId, Id, Group.Revision, _name)));
+        ? GroupHandlers.Apply(design, new AddGroup(FacetId, Id, _name, _sysName))
+        : GroupHandlers.Apply(design, new RenameGroup(FacetId, Id, Group.Revision, _name, _sysName ?? "")));
 }

@@ -21,8 +21,9 @@ Some Facets are organised in levels. Processes, for example, might have areas, g
 |---|---|---|
 | ID | Guid | Permanent, assigned by the system |
 | Level | Number | 1 is the highest |
-| Name | Translated text | Required, reading "(!)" in the mock as "required" **[Proposed]**. Unique within the Facet in English **[Proposed]** |
-| Description | Translated text | Required, at most 1,000 characters, for the same reason **[Proposed]** |
+| SysName | Text | Required. It can be changed in the Edit popup, except on System items. The name the program shows and uses. Unique within the Facet |
+| Name | Translated text | Optional in every language. See 007 |
+| Description | Translated text | Optional, at most 1,000 characters |
 | Icon/Color | Icon selector | Optional **[Proposed]** |
 
 **[Proposed]** Levels are always 1, 2, 3... with no gaps. A new level is added at the bottom. Its position can be changed in the Edit popup, and the other levels are renumbered. Deleting a level renumbers the ones below it.
@@ -32,6 +33,6 @@ Some Facets are organised in levels. Processes, for example, might have areas, g
 - **AC-1** Given two levels, when I create another, then it is level 3.
 - **AC-2** Given levels A, B and C, when I change C to level 1, then the order is C, A, B.
 - **AC-3** Given levels A, B and C, when I delete A and confirm, then B is level 1 and C is level 2, with unchanged IDs.
-- **AC-4** Given the popup, when I leave Name or Description empty in English, then I get an error.
-- **AC-5** Given a level "Area", when I add "area" to the same Facet, then I get a duplicate name error.
+- **AC-4** Given the popup, when I leave SysName empty in a new level, then I get an error.
+- **AC-5** Given a level "Area", when I add "area" to the same Facet, then I get a duplicate SysName error.
 - **AC-6** Given the popup, when I pick an icon and a color, then the grid shows the icon in that color.

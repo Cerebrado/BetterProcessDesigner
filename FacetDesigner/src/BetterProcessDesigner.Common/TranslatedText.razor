@@ -1,17 +1,10 @@
-@* The English text, and a link such as (1/3) that opens a popup with all languages. *@
+@* The given text, or else the first translation. Clicking it opens a popup with all languages. A gray count such as (1/3) follows. *@
 @inject IDialogService Dialogs
 
 <span class="translated-text">
-    @if (ChildContent is null)
-    {
-        @Value.InEnglish()
-    }
-    else
-    {
-        @ChildContent
-    }
-    <button type="button" class="translations-link" title="Translations"
-            aria-label="@($"{Label} translations of {Value.InEnglish()} {Count}")" @onclick="OpenAsync">@Count</button>
+    <button type="button" class="link-button" title="Translations"
+            aria-label="@($"{Label} translations of {Shown} {Count}")" @onclick="OpenAsync">@Shown</button>
+    <span class="translations-count">@Count</span>
 </span>
 
 @code {
@@ -23,6 +16,9 @@
     /// <summary>The codes of the languages to show, such as "en" and "es".</summary>
     [Parameter, EditorRequired] public IReadOnlyList<string> Languages { get; set; } = [];
 
+    /// <summary>What to show instead of a translation, such as a SysName.</summary>
+    [Parameter] public string? Text { get; set; }
+
     /// <summary>Saves the texts. Returns null, or the message to show.</summary>
     [Parameter, EditorRequired] public Func<Texts, Task<string?>> OnSave { get; set; } = null!;
 
@@ -30,8 +26,8 @@
     [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public int MaxLength { get; set; } = 100_000;
 
-    /// <summary>Replaces the plain English text, for example with a button.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
+    // A dash keeps a missing text clickable.
+    private string Shown => Text ?? (Value.FirstIn(Languages) is { Length: > 0 } first ? first : "—");
 
     private string Count =>
         $"({Languages.Count(l => !string.IsNullOrWhiteSpace(Value.GetValueOrDefault(l)))}/{Languages.Count})";

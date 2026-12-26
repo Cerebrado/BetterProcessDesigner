@@ -11,7 +11,7 @@ public class ShapeHandlerTests
     public ShapeHandlerTests() => _design = Design.Empty().With(_facet);
 
     private SaveShape New(string name, ShapeType? type, ShapeSubType? subType = null) =>
-        new(_facet.Id, Guid.CreateVersion7(), null, En(name), type, subType, null, null);
+        new(_facet.Id, Guid.CreateVersion7(), null, En(name), type, subType, null, null, name);
 
     private static Design Must(Result<Design> result)
     {
@@ -36,7 +36,7 @@ public class ShapeHandlerTests
     [Fact]
     public void Name_type_icon_and_color_are_checked()
     {
-        Assert.Equal("Enter the name in English.", ShapeHandlers.Apply(_design, New(" ", ShapeType.Start)).Error);
+        Assert.Equal("Enter a SysName.", ShapeHandlers.Apply(_design, New(" ", ShapeType.Start)).Error);
         Assert.Equal("Choose a type.", ShapeHandlers.Apply(_design, New("A", null)).Error);
         Assert.Equal("Unknown icon.", ShapeHandlers.Apply(_design, New("A", ShapeType.Start) with { Icon = "Nope" }).Error);
     }
@@ -66,7 +66,7 @@ public class ShapeHandlerTests
     {
         var design = Must(ShapeHandlers.Apply(_design, New("Start", ShapeType.Start)));
 
-        Assert.Equal("This Facet already has a shape with this name.",
+        Assert.Equal("This Facet already has a shape with this SysName.",
             ShapeHandlers.Apply(design, New("start", ShapeType.End)).Error);
     }
 

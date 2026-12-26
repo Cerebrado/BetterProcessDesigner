@@ -11,7 +11,7 @@ public sealed class DesignStore
     public DesignStore(string folder)
     {
         Folder = Directory.CreateDirectory(folder).FullName;
-        (Loaded, LoadedVersion) = DesignFiles.Load(Folder);
+        (Loaded, LoadedVersion, LoadedIsDraft, LoadedFile) = DesignFiles.Load(Folder);
         _current = Loaded;
     }
 
@@ -22,6 +22,11 @@ public sealed class DesignStore
 
     /// <summary>The version it was read from, or null when there was none.</summary>
     public string? LoadedVersion { get; }
+
+    public bool LoadedIsDraft { get; }
+
+    /// <summary>The name of the file it was read from, or null when there was none.</summary>
+    public string? LoadedFile { get; }
 
     public Design Current => _current;
 

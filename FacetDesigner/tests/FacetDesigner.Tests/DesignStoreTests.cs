@@ -69,9 +69,9 @@ public sealed class DesignStoreTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, null, "Enter a name.")]
-    [InlineData("", null, "Enter a name.")]
-    [InlineData("  ", null, "Enter a name.")]
+    [InlineData(null, null, "Enter a SysName.")]
+    [InlineData("", null, "Enter a SysName.")]
+    [InlineData("  ", null, "Enter a SysName.")]
     [InlineData(" A ", "A", null)]
     public void Name_rules(string? input, string? value, string? error) =>
         Assert.Equal(new Result<string>(value, error), Rules.Name(input));

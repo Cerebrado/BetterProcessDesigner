@@ -23,9 +23,12 @@ A designer needs to work on changes safely, then release them together. The serv
 - **Save** writes the copy as a new design version, after a confirmation. Nothing else writes a file.
 - Changes that were not saved are lost when the page is reloaded or closed, or the Designer stops. Before a reload or close, the browser asks for confirmation when there are such changes. It cannot warn when the Designer stops.
 - Two users can work at once. Neither sees the other's changes, and each Save writes its own version, so the latest version holds only what its author had.
-- A version is named by the moment it was saved, in UTC: `yyyy.MM.dd-HH.mm.ss.fff`. The screen shows the latest one, with "unsaved changes" when the copy differs from the version it came from or saved last.
+- A version is named by the moment it was saved, in UTC: `yyyy.MM.dd-HH.mm.ss.fff`. The top bar shows the name of the file the copy was read from or saved as last, with "Unsaved changes" when something would be lost.
 - Save is disabled when the design is empty or has no unsaved changes.
 - The file is `design-{Version}.json` in a configured folder. An existing version file is never changed or overwritten.
+- **Save** and the **Draft** switch are in the top bar. With Draft on, the file is `design-{Version}-draft.json`, with the same content.
+- A draft is replaced: when the file the copy came from, or saved last, is a draft, the next Save deletes it, whether it writes another draft or a final version.
+- The latest version is loaded, draft or not. For a draft the switch starts on. Flipping the switch alone counts as a change, so a draft can be saved as final without other edits.
 
 ### Starting design
 
@@ -40,6 +43,7 @@ When a user opens the Designer it loads the latest version into memory. When the
   "Facets": [
     {
       "Id": "0193f1c2-0000-7000-8000-000000000021",
+      "SysName": "Processes",
       "System": false,
       "Name": { "1033": "Processes", "3082": "Procesos" },
       "Hierarchy": true,
@@ -48,6 +52,7 @@ When a user opens the Designer it loads the latest version into memory. When the
       "Hierarchies": [
         {
           "Id": "0193f1c2-0000-7000-8000-000000000040",
+          "SysName": "Process area",
           "Level": 1,
           "Name": { "1033": "Process area" },
           "Description": { "1033": "The highest level" },
@@ -58,6 +63,7 @@ When a user opens the Designer it loads the latest version into memory. When the
       "Shapes": [
         {
           "Id": "0193f1c2-0000-7000-8000-000000000050",
+          "SysName": "User task",
           "Name": { "1033": "User task" },
           "Type": "Task",
           "SubType": "User",
@@ -68,10 +74,13 @@ When a user opens the Designer it loads the latest version into memory. When the
       "AttributeGroups": [
         {
           "Id": "0193f1c2-0000-7000-8000-000000000010",
+          "SysName": "General",
+          "System": false,
           "Name": { "1033": "General" },
           "Attributes": [
             {
               "Id": "0193f1c2-0000-7000-8000-000000000031",
+              "SysName": "Priority",
               "System": false,
               "Name": { "1033": "Priority", "3082": "Prioridad" },
               "Description": { "1033": "How important the process is" },

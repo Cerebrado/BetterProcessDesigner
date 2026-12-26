@@ -1,12 +1,5 @@
-.translations-link {
-    background: none;
-    border: 0;
-    color: var(--mud-palette-primary);
-    cursor: pointer;
-    font: inherit;
-    font-size: .75rem;
+.translations-count {
+    color: var(--mud-palette-text-secondary);
     margin-inline-start: 4px;
-    padding: 0;
-    text-decoration: underline;
     white-space: nowrap;
 }

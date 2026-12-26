@@ -5,7 +5,8 @@ namespace FacetDesigner.Features.Shapes;
 
 /// <param name="Revision">The revision being edited, or null to create the shape.</param>
 public sealed record SaveShape(
-    Guid FacetId, Guid Id, int? Revision, Texts Name, ShapeType? Type, ShapeSubType? SubType, string? Icon, string? Color);
+    Guid FacetId, Guid Id, int? Revision, Texts Name, ShapeType? Type, ShapeSubType? SubType, string? Icon, string? Color,
+    string? SysName = null);
 
 public sealed record DeleteShape(Guid FacetId, Guid Id, int Revision);
 
@@ -18,10 +19,16 @@ public static class ShapeHandlers
         if (request.Revision is { } revision && Rules.CheckChange(current, revision) is { } conflict)
             return new(null, conflict);
 
-        var (name, error) = Rules.RequiredTexts(request.Name, design, "name", Rules.MaxNameLength);
+        var (name, error) = Rules.Translations(request.Name, design, "name", Rules.MaxNameLength);
         if (error is not null) return new(null, error);
-        if (facet.Shapes.Exists(s => s.Id != request.Id && Rules.SameName(s.Name.InEnglish(), name!.InEnglish())))
-            return new(null, "This Facet already has a shape with this name.");
+        var sysName = current?.SysName;
+        if (current is null || request.SysName is not null)
+        {
+            (sysName, var sysNameError) = Rules.Name(request.SysName);
+            if (sysNameError is not null) return new(null, sysNameError);
+            if (facet.Shapes.Exists(s => s.Id != request.Id && Rules.SameName(s.SysName, sysName!)))
+                return new(null, "This Facet already has a shape with this SysName.");
+        }
 
         if (request.Type is not { } type) return new(null, "Choose a type.");
         var subTypes = ShapeTypes.SubTypesOf(type);
@@ -31,7 +38,7 @@ public static class ShapeHandlers
 
         if (IconCatalog.Check(request.Icon, request.Color) is { } iconError) return new(null, iconError);
 
-        var shape = new Shape(request.Id, (current?.Revision ?? 0) + 1, name!, type, subType, request.Icon, request.Color);
+        var shape = new Shape(request.Id, (current?.Revision ?? 0) + 1, sysName!, name!, type, subType, request.Icon, request.Color);
         return new(design with
         {
             Facets = design.Facets.Replace(facet, facet with

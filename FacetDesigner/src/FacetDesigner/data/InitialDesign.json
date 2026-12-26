@@ -6,7 +6,8 @@
   "Facets": [
     {
       "Id": "01a2b281-feaa-7b58-93ca-9c21acb3464b",
-      "System": false,
+      "SysName": "Processes",
+      "System": true,
       "Name": {
         "1033": "Processes"
       },
@@ -18,13 +19,16 @@
       "AttributeGroups": [
         {
           "Id": "01a2b282-d515-758a-872c-e4875e2b0e26",
+          "SysName": "Details",
+          "System": true,
           "Name": {
             "1033": "Details"
           },
           "Attributes": [
             {
               "Id": "01a2b282-3a3c-7b7b-a48a-7fb531e89e27",
-              "System": false,
+              "SysName": "Name",
+              "System": true,
               "Name": {
                 "1033": "Name"
               },
@@ -39,7 +43,8 @@
             },
             {
               "Id": "01a2b282-e561-7604-a966-acf4e6bd911f",
-              "System": false,
+              "SysName": "Description",
+              "System": true,
               "Name": {
                 "1033": "Description"
               },
@@ -56,13 +61,16 @@
         },
         {
           "Id": "01a2b284-cfcb-7ad3-93ee-751763f33064",
+          "SysName": "Auditory",
+          "System": true,
           "Name": {
             "1033": "Auditory"
           },
           "Attributes": [
             {
               "Id": "01a2b284-1b09-7210-9d8c-0c591998bd3c",
-              "System": false,
+              "SysName": "Created On",
+              "System": true,
               "Name": {
                 "1033": "Created On"
               },
@@ -79,13 +87,16 @@
         },
         {
           "Id": "01a2b28c-e69e-7e00-b3ba-91c73349fb3f",
+          "SysName": "Organization",
+          "System": true,
           "Name": {
             "1033": "Organization"
           },
           "Attributes": [
             {
               "Id": "01a2b28c-86f3-73e9-8d9c-7bdfa984649e",
-              "System": false,
+              "SysName": "Organization",
+              "System": true,
               "Name": {
                 "1033": "Organization"
               },
@@ -106,7 +117,8 @@
     },
     {
       "Id": "01a2b286-7004-7944-9399-edd8499e38c0",
-      "System": false,
+      "SysName": "Organization",
+      "System": true,
       "Name": {
         "1033": "Organization"
       },
@@ -116,6 +128,7 @@
       "Hierarchies": [
         {
           "Id": "01a2b287-9921-78d0-a76a-b30072f7104d",
+          "SysName": "Level 1",
           "Level": 1,
           "Name": {
             "1033": "Level 1"
@@ -128,6 +141,7 @@
         },
         {
           "Id": "01a2b288-9cfa-7988-ae94-b74daafeddd9",
+          "SysName": "Level 2",
           "Level": 2,
           "Name": {
             "1033": "Level 2"
@@ -140,6 +154,7 @@
         },
         {
           "Id": "01a2b289-adb1-7223-a6b9-e7873dde2f85",
+          "SysName": "Level 3",
           "Level": 3,
           "Name": {
             "1033": "Level 3"
@@ -154,6 +169,7 @@
       "Shapes": [
         {
           "Id": "01a2b28a-2e73-750f-9f72-44f897745b88",
+          "SysName": "Department",
           "Name": {
             "1033": "Department"
           },
@@ -164,6 +180,7 @@
         },
         {
           "Id": "01a2b28b-4e05-7ee8-aa1c-389ca40feb04",
+          "SysName": "Connector",
           "Name": {
             "1033": "Connector"
           },
@@ -174,6 +191,7 @@
         },
         {
           "Id": "01a2b28c-127d-7161-91a1-31dc46734951",
+          "SysName": "Role",
           "Name": {
             "1033": "Role"
           },
@@ -186,13 +204,16 @@
       "AttributeGroups": [
         {
           "Id": "01a2b2cc-ea51-795c-b43f-8bf08c5f4b9f",
+          "SysName": "Details",
+          "System": true,
           "Name": {
             "1033": "Details"
           },
           "Attributes": [
             {
               "Id": "01a2b286-c2d4-7e99-9ada-84d1b83f8c7d",
-              "System": false,
+              "SysName": "Name",
+              "System": true,
               "Name": {
                 "1033": "Name"
               },
@@ -207,7 +228,8 @@
             },
             {
               "Id": "01a2b287-2f7f-7529-8881-9c7c845ad8b0",
-              "System": false,
+              "SysName": "Description",
+              "System": true,
               "Name": {
                 "1033": "Description"
               },
@@ -217,6 +239,47 @@
               "DataType": "SingleLineText",
               "Source": null,
               "MultiCulture": true,
+              "Readonly": false,
+              "Searchable": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "01a2b3cc-1e3b-7cf3-86eb-ec08d782807e",
+      "SysName": "User",
+      "System": true,
+      "Name": {
+        "1033": "User"
+      },
+      "Hierarchy": false,
+      "Diagram": false,
+      "Versionable": false,
+      "Hierarchies": [],
+      "Shapes": [],
+      "AttributeGroups": [
+        {
+          "Id": "01a2b3cc-1e3b-78fe-9283-08dd3b74c4af",
+          "SysName": "Details",
+          "System": true,
+          "Name": {
+            "1033": "Details"
+          },
+          "Attributes": [
+            {
+              "Id": "01a2b3cc-1e3b-7aa7-b4a1-361fb5ae90f3",
+              "SysName": "Email",
+              "System": true,
+              "Name": {
+                "1033": "Email"
+              },
+              "Description": {
+                "1033": "Email of the user"
+              },
+              "DataType": "Email",
+              "Source": null,
+              "MultiCulture": false,
               "Readonly": false,
               "Searchable": true
             }

@@ -59,7 +59,7 @@ public class ShapesTabTests : UiTest
     {
         await OpenTab();
         Click("New shape");
-        Field("Name").Change("Begin");
+        Field("SysName").Change("Begin");
         await Choose<ShapeType?>(ShapeType.Start);
         var icon = Screen.FindComponent<IconColorField>().Instance;
         await Screen.InvokeAsync(() => icon.IconChanged.InvokeAsync("Person"));
@@ -74,7 +74,7 @@ public class ShapesTabTests : UiTest
     [Fact]
     public async Task Delete_after_confirming_removes_the_shape()
     {
-        await OpenTab(new Shape(Guid.CreateVersion7(), 1, En("Begin"), ShapeType.Start, null, null, null));
+        await OpenTab(new Shape(Guid.CreateVersion7(), 1, "Begin", En("Begin"), ShapeType.Start, null, null, null));
 
         Click("Delete Begin");
         ClickInDialog("Delete");
@@ -98,12 +98,12 @@ public class ShapesTabTests : UiTest
     [Fact]
     public async Task Shape_can_be_translated_from_the_grid()
     {
-        await OpenTab(new Shape(Guid.CreateVersion7(), 1, En("Choice"), ShapeType.Gateway, ShapeSubType.Xor, "Person", null));
+        await OpenTab(new Shape(Guid.CreateVersion7(), 1, "Choice", En("Choice"), ShapeType.Gateway, ShapeSubType.Xor, "Person", null));
         await Store.ApplyAsync(d => Ok(d with { Languages = ["en", "es"] }));
         Eventually(() => Assert.Contains("(1/2)", Page));
 
-        ClickTranslations("Name", "Choice");
-        Translation("Name", "Spanish")!.Change("Opción");
+        ClickTranslations("SysName", "Choice");
+        Translation("SysName", "Spanish")!.Change("Opción");
         ClickInDialog("Save");
 
         DialogCloses();

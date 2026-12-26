@@ -9,10 +9,10 @@
 }
 else
 {
-    <MudSimpleTable Dense="true" Elevation="0">
+    <MudSimpleTable Dense="true" Hover="true" Elevation="0">
         <thead>
             <tr>
-                <th>Name</th>
+                <th>SysName</th>
                 <th>Type</th>
                 <th>SubType</th>
                 <th>Icon/Color</th>
@@ -22,16 +22,18 @@ else
         <tbody>
             @foreach (var shape in Shapes)
             {
-                <tr @key="shape.Id">
+                var selected = shape.Id == _selectedId;
+                <tr @key="shape.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")"
+                    @onclick="() => _selectedId = shape.Id">
                     <td class="item-name">
-                        <TranslatedText Label="Name" Value="shape.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                        <TranslatedText Label="SysName" Text="@shape.SysName" Value="shape.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
                             OnSave="texts => SaveNameAsync(shape, texts)" />
                     </td>
                     <td>@shape.Type</td>
                     <td>@shape.SubType</td>
                     <td class="item-icon"><ItemIcon Icon="@shape.Icon" Color="@shape.Color" /></td>
                     <td class="actions">
-                        <RowActions Name="@shape.Name.InEnglish()" OnEdit="() => EditAsync(shape)" OnDelete="() => DeleteAsync(shape)" />
+                        <RowActions Name="@shape.SysName" OnEdit="() => EditAsync(shape)" OnDelete="() => DeleteAsync(shape)" />
                     </td>
                 </tr>
             }
@@ -42,18 +44,23 @@ else
 @code {
     [Parameter, EditorRequired] public Guid FacetId { get; set; }
 
+    private Guid? _selectedId;
+
     private List<Shape> Shapes =>
     [
         .. (Store.Current.Facets.Find(f => f.Id == FacetId)?.Shapes ?? [])
-            .OrderBy(s => s.Name.InEnglish(), StringComparer.CurrentCultureIgnoreCase),
+            .OrderBy(s => s.SysName, StringComparer.CurrentCultureIgnoreCase),
     ];
 
-    private Task EditAsync(Shape? shape) =>
-        Dialogs.EditAsync(shape is null ? "New shape" : "Edit shape", new DialogParameters<ShapeDialog>
+    private Task EditAsync(Shape? shape)
+    {
+        _selectedId = shape?.Id ?? _selectedId;
+        return Dialogs.EditAsync(shape is null ? "New shape" : "Edit shape", new DialogParameters<ShapeDialog>
         {
             { x => x.FacetId, FacetId },
             { x => x.Shape, shape },
         });
+    }
 
     private Task<string?> SaveNameAsync(Shape shape, Texts name)
     {
@@ -63,7 +70,8 @@ else
 
     private async Task DeleteAsync(Shape shape)
     {
-        if (!await Dialogs.ConfirmDeleteAsync(shape.Name.InEnglish())) return;
+        _selectedId = shape.Id;
+        if (!await Dialogs.ConfirmDeleteAsync(shape.SysName)) return;
         var request = new DeleteShape(FacetId, shape.Id, shape.Revision);
         await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => ShapeHandlers.Apply(design, request)));
     }

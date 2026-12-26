@@ -16,7 +16,7 @@ public class LanguageScreenTests : UiTest
         var both = En("A").Add("es", "A");
         await Given(Facet("P") with
         {
-            Attributes = [new(Guid.CreateVersion7(), 1, Guid.Empty, both, both, DataType.Integer, null, false, false, false)],
+            Attributes = [new(Guid.CreateVersion7(), 1, Guid.Empty, "A", both, both, DataType.Integer, null, false, false, false)],
         });
         Open<Settings>();
 
@@ -26,17 +26,6 @@ public class LanguageScreenTests : UiTest
 
         Eventually(() => Assert.DoesNotContain("Spanish", Page));
         Assert.Equal(["en"], Store.Current.Languages);
-    }
-
-    [Fact]
-    public async Task English_cannot_be_removed_and_nothing_is_a_default()
-    {
-        await AddSpanish();
-        Open<Settings>();
-
-        Assert.Throws<InvalidOperationException>(() => Button(Screen.Find("#page"), "Remove English"));
-        Assert.Contains("Always included", Page);
-        Assert.DoesNotContain("default", Page);
     }
 
     [Fact]

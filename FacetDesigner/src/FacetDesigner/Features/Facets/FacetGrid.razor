@@ -11,7 +11,7 @@
     <MudSimpleTable Dense="true" Hover="true" Elevation="0" Class="facet-grid">
         <thead>
             <tr>
-                <th>Name</th>
+                <th>SysName</th>
                 <th>Hierarchy</th>
                 <th>Diagram</th>
                 <th>Versionable</th>
@@ -22,13 +22,12 @@
             @foreach (var facet in Facets)
             {
                 var selected = facet.Id == SelectedId;
-                var name = facet.Name.InEnglish();
-                <tr @key="facet.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")">
+                var name = facet.SysName;
+                <tr @key="facet.Id" class="@(selected ? "selected-row" : null)" aria-selected="@(selected ? "true" : "false")"
+                    @onclick="() => SelectedIdChanged.InvokeAsync(facet.Id)">
                     <td>
-                        <TranslatedText Label="Name" Value="facet.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
-                                        ReadOnly="facet.System" OnSave="texts => SaveNameAsync(facet, texts)">
-                            <button type="button" class="link-button" @onclick="() => SelectedIdChanged.InvokeAsync(facet.Id)">@name</button>
-                        </TranslatedText>
+                        <TranslatedText Label="SysName" Text="@name" Value="facet.Name" Languages="Store.Current.Languages" MaxLength="Rules.MaxNameLength"
+                                        OnSave="texts => SaveNameAsync(facet, texts)" />
                     </td>
                     <td>@Switch(facet, FacetSwitch.Hierarchy, facet.HasHierarchy)</td>
                     <td>@Switch(facet, FacetSwitch.Diagram, facet.HasDiagram)</td>
@@ -56,8 +55,8 @@
     private int _refused;
 
     private RenderFragment Switch(Facet facet, FacetSwitch which, bool on) => @<MudSwitch @key="_refused" T="bool" Value="on"
-        ValueChanged="value => SwitchAsync(facet.Id, which, value)" Disabled="facet.System" Size="Size.Small" Color="Color.Success"
-        UserAttributes="@(new() { ["aria-label"] = $"{which} of {facet.Name.InEnglish()}" })" />;
+        ValueChanged="value => SwitchAsync(facet.Id, which, value)" Disabled="facet.System" Size="Size.Small" Color="Color.Success" StopClickPropagation="false"
+        UserAttributes="@(new() { ["aria-label"] = $"{which} of {facet.SysName}" })" />;
 
     private async Task SwitchAsync(Guid id, FacetSwitch which, bool on)
     {
@@ -69,13 +68,14 @@
 
     private Task<string?> SaveNameAsync(Facet facet, Texts name)
     {
-        var request = new SaveFacet(facet.Id, facet.Revision, name);
+        var request = new TranslateFacet(facet.Id, facet.Revision, name);
         return Store.ApplyAsync(design => FacetHandlers.Apply(design, request));
     }
 
     private async Task EditAsync(Facet? facet)
     {
         var id = facet?.Id ?? Guid.CreateVersion7();
+        if (facet is not null) await SelectedIdChanged.InvokeAsync(id);
         var saved = await Dialogs.EditAsync(facet is null ? "New Facet" : "Edit Facet", new DialogParameters<FacetDialog>
         {
             { x => x.Id, id },
@@ -86,7 +86,8 @@
 
     private async Task DeleteAsync(Facet facet)
     {
-        if (!await Dialogs.ConfirmDeleteAsync(facet.Name.InEnglish())) return;
+        await SelectedIdChanged.InvokeAsync(facet.Id);
+        if (!await Dialogs.ConfirmDeleteAsync(facet.SysName)) return;
         var request = new DeleteFacet(facet.Id, facet.Revision);
         await Dialogs.ShowErrorAsync(Store.ApplyAsync(design => FacetHandlers.Apply(design, request)));
     }

@@ -13,7 +13,7 @@ public class AttributeHandlerTests
     public AttributeHandlerTests() => _design = Design.Empty().With(_processes, _applications);
 
     private SaveAttribute New(string name, DataType type = DataType.SingleLineText, AttributeSource? source = null) =>
-        new(_processes.Id, Guid.CreateVersion7(), null, "General", En(name), En("About " + name), type, source, false, false, false);
+        new(_processes.Id, Guid.CreateVersion7(), null, "General", En(name), En("About " + name), type, source, false, false, false, SysName: name);
 
     private static SaveAttribute Edit(Facet facet, FacetAttribute a) =>
         new(facet.Id, a.Id, a.Revision, "General", a.Name, a.Description, a.DataType, a.Source, a.MultiCulture, a.Readonly, a.Searchable);
@@ -42,12 +42,10 @@ public class AttributeHandlerTests
     }
 
     [Fact]
-    public void Name_and_description_are_required()
+    public void Only_the_SysName_is_required()
     {
-        Assert.Equal("Enter the name in English.",
-            AttributeHandlers.Apply(_design, New("A") with { Name = Texts.Empty }).Error);
-        Assert.Equal("Enter the description in English.",
-            AttributeHandlers.Apply(_design, New("A") with { Description = Texts.Empty }).Error);
+        Assert.Equal("Enter a SysName.", AttributeHandlers.Apply(_design, New("A") with { SysName = " " }).Error);
+        Must(AttributeHandlers.Apply(_design, New("A") with { Name = Texts.Empty, Description = Texts.Empty }));
     }
 
     [Fact]
@@ -55,7 +53,7 @@ public class AttributeHandlerTests
     {
         var design = Must(AttributeHandlers.Apply(_design, New("Purpose")));
 
-        Assert.Equal("This Facet already has an attribute with this name.", AttributeHandlers.Apply(design, New("purpose")).Error);
+        Assert.Equal("This Facet already has an attribute with this SysName.", AttributeHandlers.Apply(design, New("purpose")).Error);
     }
 
     [Fact]
@@ -153,7 +151,7 @@ public class AttributeHandlerTests
         var design = Must(AttributeHandlers.Apply(_design, New("A") with { GroupName = " General " }));
 
         var group = Assert.Single(design.Facets[0].Groups);
-        Assert.Equal("General", group.Name["en"]);
+        Assert.Equal("General", group.SysName);
         Assert.Empty(design.Facets[1].Groups);
         Assert.Equal(group.Id, design.Facets[0].Attributes[0].GroupId);
     }

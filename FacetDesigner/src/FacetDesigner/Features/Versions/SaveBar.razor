@@ -2,17 +2,19 @@
 @inject VersionStore Versions
 @inject IDialogService Dialogs
 
-<MudStack Row="true" AlignItems="AlignItems.Center" Class="mt-4">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save"
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+    <MudSwitch T="bool" Value="Versions.Draft" ValueChanged="draft => Versions.Draft = draft" Label="Draft" Color="Color.Warning"
+               UserAttributes="@(new() { ["aria-label"] = "Draft" })" />
+    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Save"
                Disabled="@(Store.Current.Facets.IsEmpty || !Versions.HasUnsavedChanges)" OnClick="SaveAsync">Save</MudButton>
-    <MudText Typo="Typo.body2">@Status</MudText>
+    <MudText Typo="Typo.body2">@(Versions.FileName ?? "No file yet")</MudText>
+    @if (Versions.HasUnsavedEdits)
+    {
+        <MudChip T="string" Color="Color.Warning" Variant="Variant.Filled" Size="Size.Small">Unsaved changes</MudChip>
+    }
 </MudStack>
 
 @code {
-    private string Status => Versions.Latest is null ? "Not saved yet"
-        : Versions.HasUnsavedChanges ? $"Version {Versions.Latest}, unsaved changes"
-        : $"Version {Versions.Latest}";
-
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -28,7 +30,10 @@
     private async Task SaveAsync()
     {
         var revision = Store.Current.Revision;
-        if (!await Dialogs.ConfirmAsync("Save", "Save the design as a new version?", "Save")) return;
+        var question = Versions.Draft ? "Save the design as a new draft?" : "Save the design as a new version?";
+        // Saving over a draft removes its file, so say so.
+        if (Versions.FileName?.EndsWith("-draft.json") == true) question += " The previous draft is deleted.";
+        if (!await Dialogs.ConfirmAsync("Save", question, "Save")) return;
         await Dialogs.ShowErrorAsync(Versions.SaveAsync(revision));
     }
 }

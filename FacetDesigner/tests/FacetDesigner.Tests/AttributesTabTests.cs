@@ -48,7 +48,7 @@ public class AttributesTabTests : UiTest
 
         Click("New attribute");
         Field("Group").Input("General");
-        Field("Name").Change("Purpose");
+        Field("SysName").Change("Purpose");
         Field("Description").Change("Why it exists");
         ClickInDialog("Save");
 
@@ -83,7 +83,7 @@ public class AttributesTabTests : UiTest
         OpenTab();
         Click("New attribute");
         Field("Group").Input("General");
-        Field("Name").Change("Region");
+        Field("SysName").Change("Region");
         Field("Description").Change("Where");
 
         await ChooseType(DataType.CascadingValues);
@@ -136,7 +136,7 @@ public class AttributesTabTests : UiTest
         Assert.Equal("Details", SelectedGroup);
         Assert.Equal(["C", "d"], Names("item-name"));
 
-        Click("History");
+        SelectRow("History");
 
         Eventually(() => Assert.Equal(["Z"], Names("item-name")));
         Assert.Equal("History", SelectedGroup);
@@ -147,11 +147,11 @@ public class AttributesTabTests : UiTest
     {
         await GivenGroups(("Details", []), ("History", []));
         OpenTab();
-        Click("History");
+        SelectRow("History");
 
         Click("New attribute");
         Assert.Equal("History", Field("Group").GetAttribute("value"));
-        Field("Name").Change("Owner");
+        Field("SysName").Change("Owner");
         Field("Description").Change("Who");
         ClickInDialog("Save");
 
@@ -184,7 +184,7 @@ public class AttributesTabTests : UiTest
         OpenTab();
 
         Click("New group");
-        Field("Name").Input("History");
+        Field("SysName").Input("History");
         ClickInDialog("Save");
 
         DialogCloses();
@@ -212,13 +212,13 @@ public class AttributesTabTests : UiTest
 
         Click("New group");
         Assert.False(ShowsNewName);
-        Field("Name").Input("Gener");
+        Field("SysName").Input("Gener");
         Eventually(() => Assert.True(ShowsNewName));
-        Field("Name").Input("general");
+        Field("SysName").Input("general");
         Eventually(() => Assert.False(ShowsNewName));
         ClickInDialog("Save");
 
-        Eventually(() => Assert.Contains("This Facet already has a group with this name.", DialogText));
+        Eventually(() => Assert.Contains("This Facet already has a group with this SysName.", DialogText));
     }
 
     [Fact]
@@ -259,7 +259,7 @@ public class AttributesTabTests : UiTest
             Attributes = [d.Facets[0].Attributes[0] with { Revision = 2, Name = En("Theirs") }],
         })));
 
-        Field("Name").Change("Mine");
+        Field("SysName").Change("Mine");
         ClickInDialog("Save");
 
         Eventually(() => Assert.Contains("Someone else changed this.", DialogText));
@@ -273,7 +273,7 @@ public class AttributesTabTests : UiTest
         OpenTab();
 
         Click("Edit group General");
-        Field("Name").Input("Basics");
+        Field("SysName").Input("Basics");
         ClickInDialog("Save");
 
         DialogCloses();
@@ -303,7 +303,7 @@ public class AttributesTabTests : UiTest
             Attributes = [_facet.Uses("Parent") with { GroupId = used ? group.Id : other.Id }],
         });
         OpenTab();
-        if (!used) Click("Zzz");
+        if (!used) SelectRow("Zzz");
         Click("Edit Parent");
         _ = Dialog;
         return group;
@@ -318,18 +318,17 @@ public class AttributesTabTests : UiTest
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Group_renamed_elsewhere_is_kept_and_not_created_again(bool alreadyUsed)
+    public async Task Group_translated_elsewhere_is_kept_and_not_created_again(bool alreadyUsed)
     {
         var group = await GivenGroup("General", alreadyUsed);
         if (!alreadyUsed) await ChooseGroup("General");
         await ChangeGroups(groups => groups.Replace(group, group with { Name = En("Basics"), Revision = 2 }));
 
-        Field("Name").Change("Owner");
+        Field("SysName").Change("Owner");
         ClickInDialog("Save");
 
         DialogCloses();
-        Assert.Single(Current.Groups, g => g.Name["en"] == "Basics");
-        Assert.DoesNotContain(Current.Groups, g => g.Name["en"] == "General");
+        Assert.Single(Current.Groups, g => g.SysName == "General" && g.Name["en"] == "Basics");
         Assert.Equal(group.Id, Current.Attributes[0].GroupId);
     }
 
@@ -358,7 +357,7 @@ public class AttributesTabTests : UiTest
         await ChooseGroup("Sales");
         ClickInDialog("Save");
         DialogCloses();
-        Assert.Equal(["Presales", "Zzz", "Sales"], Current.Groups.Select(g => g.Name["en"]));
+        Assert.Equal(["Presales", "Zzz", "Sales"], Current.Groups.Select(g => g.SysName));
     }
 
     [Fact]
@@ -431,7 +430,7 @@ public class AttributesTabTests : UiTest
         Assert.Contains("(1/3)", Page);
 
         ClickTranslations("Description", "Parent");
-        Assert.Null(Translation("Name", "English"));
+        Assert.Null(Translation("SysName", "English"));
         Translation("Description", "Spanish")!.Change("Padre");
         ClickInDialog("Save");
 
@@ -448,14 +447,14 @@ public class AttributesTabTests : UiTest
     public async Task Translating_something_changed_meanwhile_is_refused()
     {
         await GivenFullAttribute();
-        ClickTranslations("Name", "Parent");
+        ClickTranslations("SysName", "Parent");
         _ = Dialog;
         await Store.ApplyAsync(d => Ok(d.With(d.Facets[0] with
         {
             Attributes = [d.Facets[0].Attributes[0] with { Revision = 2, Name = En("Theirs") }],
         })));
 
-        Translation("Name", "Spanish")!.Change("Padre");
+        Translation("SysName", "Spanish")!.Change("Padre");
         ClickInDialog("Save");
 
         Eventually(() => Assert.Contains("Someone else changed this.", DialogText));
@@ -495,8 +494,8 @@ public class AttributesTabTests : UiTest
 
         Assert.Empty(Screen.FindAll("tr").Single(r => r.QuerySelector("td.item-name")?.TextContent.Contains("Parent") == true).QuerySelector("td.actions")!.Children);
         ClickTranslations("Description", "Parent");
-        Assert.True(Field("Description").HasAttribute("readonly"));
-        ClickInDialog("Close");
+        Assert.False(Field("Description").HasAttribute("readonly"));
+        ClickInDialog("Cancel");
         DialogCloses();
         Click("Edit Mine");
         _ = Dialog;

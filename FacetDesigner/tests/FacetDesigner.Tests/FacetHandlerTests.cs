@@ -15,7 +15,7 @@ public class FacetHandlerTests
     {
         var id = Guid.CreateVersion7();
 
-        var (design, error) = FacetHandlers.Apply(Design.Empty(), new SaveFacet(id, null, En(" Processes ")));
+        var (design, error) = FacetHandlers.Apply(Design.Empty(), new SaveFacet(id, null, En(" Processes "), " Processes "));
 
         Assert.Null(error);
         var facet = Assert.Single(design!.Facets);
@@ -25,18 +25,16 @@ public class FacetHandlerTests
 
     [Fact]
     public void Invalid_name_is_refused() =>
-        Assert.Equal("Enter the name in English.",
-            FacetHandlers.Apply(Design.Empty(), new SaveFacet(Guid.CreateVersion7(), null, En(" "))).Error);
+        Assert.Equal("Enter a SysName.",
+            FacetHandlers.Apply(Design.Empty(), new SaveFacet(Guid.CreateVersion7(), null, En("A"), " ")).Error);
 
     [Fact]
     public void Duplicate_name_is_refused_ignoring_case()
     {
         var design = Design.Empty().With(Facet("Processes"), Facet("Systems"));
 
-        Assert.Equal("A Facet with this name already exists.",
-            FacetHandlers.Apply(design, new SaveFacet(Guid.CreateVersion7(), null, En("processes"))).Error);
-        Assert.Equal("A Facet with this name already exists.",
-            FacetHandlers.Apply(design, Edit(design.Facets[1]) with { Name = En("PROCESSES") }).Error);
+        Assert.Equal("A Facet with this SysName already exists.",
+            FacetHandlers.Apply(design, new SaveFacet(Guid.CreateVersion7(), null, Texts.Empty, "processes")).Error);
     }
 
     [Fact]
@@ -54,22 +52,12 @@ public class FacetHandlerTests
     }
 
     [Fact]
-    public void Changing_only_the_case_of_its_own_name_is_allowed()
-    {
-        var facet = Facet("processes");
-
-        var (after, _) = FacetHandlers.Apply(Design.Empty().With(facet), Edit(facet) with { Name = En("Processes") });
-
-        Assert.Equal("Processes", after!.Facets[0].Name["en"]);
-    }
-
-    [Fact]
     public void Switching_diagram_off_and_on_keeps_shapes()
     {
         var facet = Facet("Processes") with
         {
             HasDiagram = true,
-            Shapes = [new Shape(Guid.CreateVersion7(), 1, En("Start"), ShapeType.Start, null, null, null)],
+            Shapes = [new Shape(Guid.CreateVersion7(), 1, "Start", En("Start"), ShapeType.Start, null, null, null)],
         };
 
         var off = FacetHandlers.Apply(Design.Empty().With(facet), new SwitchFacet(facet.Id, FacetSwitch.Diagram, false)).Value!;
